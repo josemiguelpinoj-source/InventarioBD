@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+import ssl
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -82,9 +83,16 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+    "default": {
+        "ENGINE": "django_tidb",
+        "NAME": "InventarioBD",
+        "USER": "3zRRUd4HCGzx6Sr.root",
+        "PASSWORD": "BqafD2McqM21s80P",
+        "HOST": "gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
+        "PORT": "4000",
+        # PyMySQL no entiende "ssl_mode"; se pasa un contexto TLS verificado
+        # (TiDB Cloud exige TLS para el gateway).
+        "OPTIONS": {"ssl": ssl.create_default_context()},
     }
 }
 
