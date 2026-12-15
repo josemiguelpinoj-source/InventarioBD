@@ -1,13 +1,23 @@
 {% extends "InventarioBD/base.html" %}
 
+{% block titulo %}Eliminar {{ dato.nombre }} · Inventario BD{% endblock %}
+
 {% block contenido %}
-<h1>Eliminar {{ dato.nombre }}</h1>
-<p>Esto está en eliminar.html. D · Eliminar: ¿seguro que quieres borrar la fila {{ dato.id }} (valor {{ dato.valor }}) de la tabla?</p>
+<div class="tarjeta" style="max-width: 520px;">
+    <p class="eyebrow">Tabla InventarioBD_dato · D · fila {{ dato.id }}</p>
+    <h1>Eliminar {{ dato.nombre }}</h1>
+    <div class="aviso error">
+        ¿Seguro que quieres borrar la fila <strong>{{ dato.id }}</strong>
+        ({{ dato.nombre }}, valor ${{ dato.valor|floatformat:0 }})
+        de la tabla <code>InventarioBD_dato</code>? Esta acción no se puede deshacer.
+    </div>
 
-<form method="post">
-    {% csrf_token %}
-    <button type="submit">Sí, eliminar</button>
-</form>
-
-<p><a href="{% url 'lista' %}">No, volver a la lista</a></p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="acciones-form">
+            <button class="btn tone-danger btn-pushable anim-ripple" type="submit">Sí, eliminar</button>
+            <a class="btn btn-outline tone-neutral" href="{% url 'lista' %}">Volver a la lista</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

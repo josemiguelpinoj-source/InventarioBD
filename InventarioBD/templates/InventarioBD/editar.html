@@ -1,26 +1,41 @@
 {% extends "InventarioBD/base.html" %}
 
-{% block contenido %}
-<h1>Editar {{ dato.nombre }}</h1>
-<p>Esto está en editar.html. U · Actualizar: al presionar «Guardar cambios», se modifica la fila {{ dato.id }} de la tabla.</p>
+{% block titulo %}Editar {{ dato.nombre }} · Inventario BD{% endblock %}
 
-<form method="post">
-    {% csrf_token %}
-    <p>
-        Nombre:
-        <input type="text" name="nombre" value="{{ dato.nombre }}" required>
-    </p>
-    <p>
-        Valor:
-        <input type="number" name="valor" value="{{ dato.valor }}" required>
-    </p>
-    <p>
-        stock:
-        <input type="number" name="stock" value="{{ dato.stock }}" required>
-    </p>
-    <p>
-        <input type="number" name="stock" value="{{ dato.stock }}" required>
-    </p>
-    <button type="submit">Guardar cambios</button>
-</form>
+{% block contenido %}
+<div class="tarjeta" style="max-width: 520px;">
+    <p class="eyebrow">Tabla InventarioBD_dato · U · fila {{ dato.id }}</p>
+    <h1>Editar {{ dato.nombre }}</h1>
+    <p class="muted">Al presionar «Guardar cambios» se modifica la fila <code>{{ dato.id }}</code> de la tabla.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label for="id_nombre">Nombre</label>
+            <input type="text" name="nombre" id="id_nombre" value="{{ dato.nombre }}" required>
+        </p>
+        <p>
+            <label for="id_valor">Valor</label>
+            <input type="number" name="valor" id="id_valor" value="{{ dato.valor }}" min="0" required>
+        </p>
+        <p>
+            <label for="id_stock">Stock</label>
+            <input type="number" name="stock" id="id_stock" value="{{ dato.stock }}" min="0" required>
+        </p>
+        <p>
+            <label for="id_fecha_ingreso">Fecha de ingreso</label>
+            <input type="date" name="fecha_ingreso" id="id_fecha_ingreso" value="{{ dato.fecha_ingreso|date:'Y-m-d' }}" required>
+        </p>
+        <p class="checkbox">
+            <label for="id_activo">
+                <input type="checkbox" name="activo" id="id_activo" {% if dato.activo %}checked{% endif %}>
+                Activo
+            </label>
+        </p>
+        <div class="acciones-form">
+            <button class="btn btn-pushable tone-success anim-shimmer btn-pill shadow-sm" type="submit" data-cargando>Guardar cambios</button>
+            <a class="btn btn-outline tone-neutral" href="{% url 'lista' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

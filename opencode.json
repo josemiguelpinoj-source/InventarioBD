@@ -1,0 +1,10 @@
+{
+  "mcp": {
+    "servers": {
+      "refero": {
+        "type": "remote",
+        "url": "https://api.refero.design/mcp"
+      }
+    }
+  }
+}

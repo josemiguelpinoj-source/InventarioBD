@@ -1,0 +1,30 @@
+{% extends "InventarioBD/base.html" %}
+
+{% block titulo %}Entrar · Inventario BD{% endblock %}
+
+{% block contenido %}
+<div class="tarjeta login-envoltura">
+    <p class="marca-login">Inventario BD · Acceso</p>
+    <h1>Iniciar sesión</h1>
+    <p class="muted">Entra con tu usuario para crear, editar y eliminar registros.</p>
+
+    {% if form.errors %}
+    <div class="aviso error">Usuario o contraseña incorrectos. Inténtalo de nuevo.</div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label for="id_username">Usuario</label>
+            <input type="text" name="username" id="id_username" required autofocus placeholder="tu_usuario">
+        </p>
+        <p>
+            <label for="id_password">Contraseña</label>
+            <input type="password" name="password" id="id_password" required placeholder="••••••••">
+        </p>
+        <div class="acciones-form">
+            <button class="btn btn-pushable tone-success anim-shimmer btn-pill shadow-sm" type="submit" data-cargando>Entrar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

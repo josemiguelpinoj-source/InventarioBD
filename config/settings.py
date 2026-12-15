@@ -20,6 +20,17 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# Carga de variables sensibles desde .env (archivo local, NO se sube a Git)
+# .env está en .gitignore; ver .env.example para las claves requeridas.
+_env_file = BASE_DIR / ".env"
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding="utf-8").splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith("#") and "=" in _line:
+            _key, _value = _line.split("=", 1)
+            os.environ.setdefault(_key.strip(), _value.strip())
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
@@ -86,8 +97,8 @@ DATABASES = {
     "default": {
         "ENGINE": "django_tidb",
         "NAME": "InventarioBD",
-        "USER": "***REDACTED***",
-        "PASSWORD": "***REDACTED***",
+        "USER": os.environ.get("TIDB_USER", ""),
+        "PASSWORD": os.environ.get("TIDB_PASSWORD", ""),
         "HOST": "gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
         "PORT": "4000",
         # PyMySQL no entiende "ssl_mode"; se pasa un contexto TLS verificado
@@ -95,6 +106,14 @@ DATABASES = {
         "OPTIONS": {"ssl": ssl.create_default_context()},
     }
 }
+
+# Las credenciales de la base de datos viven en el archivo local .env
+# (TIDB_USER / TIDB_PASSWORD). Si no existen, el proyecto no arranca.
+if not DATABASES["default"]["USER"] or not DATABASES["default"]["PASSWORD"]:
+    raise ImproperlyConfigured(
+        "Faltan TIDB_USER / TIDB_PASSWORD. Copia .env.example a .env "
+        "y completa tus credenciales (el archivo .env no se sube a Git)."
+    )
 
 
 # Password validation
@@ -120,6 +139,11 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://docs.djangoproject.com/en/5.2/topics/i18n/
 
 LANGUAGE_CODE = 'es-cl'
+
+# A dónde redirigir cuando un usuario no ha iniciado sesión
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "lista"
+LOGOUT_REDIRECT_URL = "lista"
 
 TIME_ZONE = 'America/Santiago'
 

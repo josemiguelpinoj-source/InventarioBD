@@ -1,0 +1,7 @@
+# Dependencias del proyecto Inventario BD
+# Instalar con:  pip install -r requirements.txt
+
+Django==5.2.20
+django-tidb==5.2.1
+PyMySQL==1.2.4
+mysqlclient==2.3.2

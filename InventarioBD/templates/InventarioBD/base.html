@@ -1,23 +1,525 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Inventario BD</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0e1116">
+    <title>{% block titulo %}Inventario BD{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Neutrales (dark propio, no invertido) */
+            --bg: #0e1116;
+            --surface-1: #151a21;
+            --surface-2: #1b212a;
+            --surface-3: #232a35;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+
+            /* Texto (3 niveles, secundario nunca bajo 60%) */
+            --text: #f0f2f5;
+            --text-muted: #a3adba;
+            --text-subtle: #7d8896;
+
+            /* Primario: azul (solo interactivo) */
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: rgba(59, 130, 246, 0.14);
+            --on-primary: #ffffff;
+
+            /* Semánticos (solo estados) */
+            --success: #22c55e;
+            --success-soft: rgba(34, 197, 94, 0.13);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.12);
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.13);
+
+            --radius: 6px;
+            --radius-panel: 8px;
+            --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+            --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", monospace;
+        }
+
+        * { box-sizing: border-box; }
+        html { color-scheme: dark; }
+        body {
+            margin: 0;
+            font-family: var(--font);
+            font-size: 15px;
+            line-height: 1.55;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Fondo suave: bodega de vehículos con inventario (Unsplash) */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(14, 17, 22, .78), rgba(14, 17, 22, .88)),
+                url("{% static 'InventarioBD/fondo-bodega.jpg' %}") center / cover no-repeat;
+            opacity: .55;
+        }
+        code {
+            font-family: var(--mono);
+            font-size: .86em;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: #93c5fd;
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+
+        /* ---------- Header ---------- */
+        header {
+            background: var(--surface-1);
+            border-bottom: 1px solid var(--border-strong);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .marca {
+            font-size: .95rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-right: auto;
+        }
+        .marca .sigla {
+            font-family: var(--mono);
+            font-size: .72rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-subtle);
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
+            padding: 1px 6px;
+        }
+        nav { display: flex; align-items: center; gap: 4px; }
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            padding: 7px 12px;
+            border-radius: var(--radius);
+            font-size: .875rem;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+            transition: background .12s ease, color .12s ease;
+        }
+        nav a:hover { background: var(--surface-2); color: var(--text); }
+
+        /* ---------- Botones (sistema GoodUI: variantes + tonos + animaciones) ---------- */
+        .btn {
+            --tone: #2563eb;
+            --tone-hover: #1d4ed8;
+            --tone-rgb: 37 99 235;
+            --tone-soft: #60a5fa;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
+            padding: 8px 15px;
+            font-family: inherit;
+            font-size: .875rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            line-height: 1.2;
+            cursor: pointer;
+            text-decoration: none;
+            background: var(--tone);
+            color: #fff;
+            transition: background .12s ease, border-color .12s ease, color .12s ease,
+                        transform .12s ease, box-shadow .12s ease, filter .12s ease;
+            overflow: hidden;
+        }
+        .btn:active { transform: translateY(1px) scale(.985); }   /* press (default) */
+        .btn:disabled, .btn.is-loading { opacity: .7; pointer-events: none; }
+
+        /* --- Tonos --- */
+        .tone-primary { --tone: #2563eb; --tone-hover: #1d4ed8; --tone-rgb: 37 99 235; --tone-soft: #60a5fa; }
+        .tone-neutral { --tone: #475569; --tone-hover: #334155; --tone-rgb: 71 85 105; --tone-soft: #cbd5e1; }
+        .tone-success { --tone: #15803d; --tone-hover: #166534; --tone-rgb: 21 128 61; --tone-soft: #4ade80; }
+        .tone-warning { --tone: #b45309; --tone-hover: #92400e; --tone-rgb: 180 83 9; --tone-soft: #fbbf24; }
+        .tone-danger  { --tone: #dc2626; --tone-hover: #b91c1c; --tone-rgb: 220 38 38; --tone-soft: #f87171; }
+        .tone-info    { --tone: #0284c7; --tone-hover: #0369a1; --tone-rgb: 2 132 199; --tone-soft: #38bdf8; }
+
+        /* --- Variantes --- */
+        .btn-solid { background: var(--tone); color: #fff; }
+        .btn-solid:hover { background: var(--tone-hover); }
+
+        .btn-soft { background: rgba(var(--tone-rgb), .14); color: var(--tone-soft); }
+        .btn-soft:hover { background: rgba(var(--tone-rgb), .24); }
+
+        .btn-outline { background: transparent; border-color: rgba(var(--tone-rgb), .55); color: var(--tone-soft); }
+        .btn-outline:hover { background: rgba(var(--tone-rgb), .12); border-color: var(--tone); }
+
+        .btn-dashed { background: transparent; border: 1px dashed rgba(var(--tone-rgb), .6); color: var(--tone-soft); }
+        .btn-dashed:hover { background: rgba(var(--tone-rgb), .12); border-color: var(--tone); }
+
+        .btn-ghost { background: transparent; border-color: transparent; color: var(--tone-soft); font-weight: 500; }
+        .btn-ghost:hover { background: rgba(var(--tone-rgb), .14); }
+
+        .btn-link { background: none; border: 0; color: var(--tone-soft); padding: 8px 4px; font-weight: 500; }
+        .btn-link:hover { text-decoration: underline; background: none; }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--tone), var(--tone-hover));
+            background-size: 130% 130%;
+            color: #fff;
+        }
+        .btn-gradient:hover { filter: brightness(1.1); background-position: 100% 0; }
+
+        .btn-neo {
+            background: var(--surface-2);
+            border-color: var(--border-strong);
+            color: var(--tone-soft);
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, .5);
+        }
+        .btn-neo:hover { background: var(--surface-3); }
+        .btn-neo:active { transform: translate(4px, 4px); box-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+
+        .btn-pushable { background: var(--tone); color: #fff; box-shadow: 0 4px 0 var(--tone-hover); }
+        .btn-pushable:hover { filter: brightness(1.08); }
+        .btn-pushable:active { transform: translateY(4px); box-shadow: 0 0 0 var(--tone-hover); }
+        /* combinación pushable + shadow-sm: conserva el borde 3D */
+        .btn-pushable.shadow-sm { box-shadow: 0 4px 0 var(--tone-hover), 0 1px 2px rgba(0, 0, 0, .4); }
+        .btn-pushable.shadow-sm:active { box-shadow: 0 0 0 var(--tone-hover); }
+
+        /* --- Tamaños y forma --- */
+        .btn-sm { padding: 5px 11px; font-size: .8125rem; border-radius: 5px; }
+        .btn-lg { padding: 12px 24px; font-size: 1rem; }
+        .btn-pill { border-radius: 999px; }
+
+        /* --- Sombras --- */
+        .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+        .shadow-glow { box-shadow: 0 0 14px rgba(var(--tone-rgb), .55); }
+
+        /* --- Animaciones --- */
+        .anim-lift:hover { transform: translateY(-2px); }
+        .anim-lift:active { transform: translateY(0) scale(.985); }
+
+        .anim-shimmer::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%);
+            transform: translateX(-120%);
+            pointer-events: none;
+        }
+        .anim-shimmer:hover::before { animation: shimmer 1.1s ease-in-out infinite; }
+        @keyframes shimmer { to { transform: translateX(120%); } }
+
+        .anim-shine {
+            background-image: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .4) 50%, transparent 60%);
+            background-size: 220% 100%;
+            background-position: 200% 0;
+            background-repeat: no-repeat;
+        }
+        .anim-shine:hover { animation: shine .8s ease forwards; }
+        @keyframes shine { to { background-position: -60% 0; } }
+
+        .anim-ripple::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 120%;
+            aspect-ratio: 1;
+            translate: -50% -50%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .35);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .anim-ripple:hover::after { animation: ripple .65s ease-out; }
+        @keyframes ripple {
+            from { transform: scale(0); opacity: .55; }
+            to { transform: scale(2.4); opacity: 0; }
+        }
+
+        .anim-pulse:hover { animation: pulse 1.4s ease-in-out infinite; }
+        @keyframes pulse {
+            50% { box-shadow: 0 0 0 7px rgba(var(--tone-rgb), .22); }
+        }
+
+        .btn-arrow::after { content: "→"; transition: transform .15s ease; }
+        .btn-arrow:hover::after { transform: translateX(4px); }
+
+        .btn.is-loading::before {
+            content: "";
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, .35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---------- Sesión ---------- */
+        .sesion {
+            font-size: .8125rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 16px;
+            border-left: 1px solid var(--border);
+        }
+        .sesion form { margin: 0; display: flex; }
+        .sesion strong { color: var(--text); font-weight: 600; }
+        .avatar {
+            display: inline-grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--surface-3);
+            border: 1px solid var(--border-strong);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: .72rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        /* ---------- Main ---------- */
+        main {
+            width: 100%;
+            max-width: 1000px;
+            margin: 28px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+        .tarjeta {
+            background: var(--surface-1);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-panel);
+            padding: 24px 26px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 1.375rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            margin: 0 0 4px;
+            text-wrap: balance;
+        }
+        .muted { color: var(--text-muted); font-size: .875rem; margin-top: 0; }
+        .eyebrow {
+            font-size: .6875rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-subtle);
+            margin: 0 0 10px;
+        }
+
+        /* ---------- Tablas ---------- */
+        .tabla-envoltura { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+        table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+        th, td { padding: 10px 14px; text-align: left; }
+        th {
+            background: var(--surface-2);
+            color: var(--text-subtle);
+            font-size: .6875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            border-bottom: 1px solid var(--border-strong);
+            white-space: nowrap;
+        }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background .1s ease; }
+        tbody tr:last-child { border-bottom: 0; }
+        tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+        td { color: var(--text-muted); }
+        td.num, th.num {
+            font-family: var(--mono);
+            font-size: .8125rem;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+        td.nombre { color: var(--text); font-weight: 500; }
+        .vacio { color: var(--text-subtle); font-style: italic; text-align: center; }
+
+        /* ---------- Badges ---------- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: .75rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+        .badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .badge-ok { background: var(--success-soft); color: #4ade80; }
+        .badge-off { background: rgba(255, 255, 255, 0.06); color: var(--text-subtle); }
+        .badge-info { background: var(--primary-soft); color: #93c5fd; }
+
+        /* ---------- Acciones ---------- */
+        .acciones { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        /* ---------- Formularios ---------- */
+        form p { margin: 14px 0; }
+        label {
+            display: block;
+            font-size: .8125rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            letter-spacing: 0.01em;
+        }
+        input[type=text], input[type=number], input[type=date],
+        input[type=password], input[type=username] {
+            width: 100%;
+            padding: 9px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius);
+            font-family: inherit;
+            font-size: .9375rem;
+            color: var(--text);
+            transition: border-color .12s ease, box-shadow .12s ease;
+        }
+        input::placeholder { color: var(--text-subtle); }
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+        .checkbox label {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            font-size: .9375rem;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .checkbox input[type=checkbox] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+        .acciones-form { display: flex; gap: 12px; margin-top: 22px; }
+
+        /* ---------- Avisos ---------- */
+        .aviso {
+            background: var(--warning-soft);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            color: #fcd34d;
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            font-size: .875rem;
+            margin-bottom: 16px;
+        }
+        .aviso.error {
+            background: var(--danger-soft);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+
+        /* ---------- Login ---------- */
+        .login-envoltura { max-width: 400px; margin: 48px auto; }
+        .login-envoltura .marca-login {
+            font-family: var(--mono);
+            font-size: .72rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-subtle);
+            text-align: center;
+            margin-bottom: 14px;
+        }
+        .login-envoltura h1 { text-align: center; }
+        .login-envoltura .muted { text-align: center; }
+
+        /* ---------- Footer ---------- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-subtle);
+            font-size: .8125rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 720px) {
+            header { padding: 0 14px; gap: 10px; height: auto; min-height: 56px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px; }
+            .sesion { border-left: 0; padding-left: 0; }
+            main { margin: 18px auto; }
+            .tarjeta { padding: 18px 16px; }
+            .acciones-form { flex-direction: column; }
+            .acciones-form .btn { width: 100%; }
+        }
+    </style>
 </head>
 <body>
     <header>
-        <p>Encabezado: esto está en base.html</p>
+        <span class="marca">
+            Inventario BD <span class="sigla">SQLite / TiDB</span>
+        </span>
         <nav>
-            <a href="{% url 'lista' %}">Lista</a>
-            <a href="{% url 'crear' %}">Crear dato</a>
+            <a href="{% url 'lista' %}">Registros</a>
+            <a href="{% url 'crear' %}">Nuevo registro</a>
+            <a class="btn btn-ghost tone-neutral btn-sm" href="{% url 'admin:index' %}">Admin</a>
         </nav>
-       
+        {% if user.is_authenticated %}
+        <span class="sesion">
+            <span class="avatar">{{ user.username|slice:":1" }}</span>
+            <strong>{{ user.username }}</strong>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="btn btn-ghost tone-danger btn-sm" type="submit">Salir</button>
+            </form>
+        </span>
+        {% else %}
+        <span class="sesion">
+            Sesión no iniciada
+            <a class="btn btn-sm anim-lift" href="{% url 'login' %}">Entrar</a>
+        </span>
+        {% endif %}
     </header>
     <main>
         {% block contenido %}{% endblock %}
     </main>
     <footer>
-        <p>Pie de página: esto está en base.html</p>
+        Inventario BD · Proyecto Django con base de datos en TiDB Cloud
     </footer>
+    <script>
+        // Estado "cargando" (demo #1): spinner + «Guardando…» mientras se envía el formulario
+        document.addEventListener("submit", function (e) {
+            var btn = e.target.querySelector('button[type="submit"][data-cargando]');
+            if (btn && !btn.classList.contains("is-loading")) {
+                btn.classList.add("is-loading");
+                btn.dataset.texto = btn.textContent;
+                btn.textContent = "Guardando…";
+            }
+        });
+    </script>
 </body>
 </html>

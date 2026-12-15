@@ -1,23 +1,41 @@
 {% extends "InventarioBD/base.html" %}
 
-{% block contenido %}
-<h1>Crear dato</h1>
-<p>Esto está en crear.html. C · Crear: al presionar «Guardar», se agrega una fila a la tabla InventarioBD_dato.</p>
+{% block titulo %}Nuevo registro · Inventario BD{% endblock %}
 
-<form method="post">
-    {% csrf_token %}
-    <p>
-        Nombre:
-        <input type="text" name="nombre" required>
-    </p>
-    <p>
-        Valor:
-        <input type="number" name="valor" required>
-    </p>
-    <p>
-        stock:
-        <input type="number" name="stock" required>
-    </p>
-    <button type="submit">Guardar</button>
-</form>
+{% block contenido %}
+<div class="tarjeta" style="max-width: 520px;">
+    <p class="eyebrow">Tabla InventarioBD_dato · C</p>
+    <h1>Nuevo registro</h1>
+    <p class="muted">Al presionar «Guardar» se agrega una fila a la tabla <code>InventarioBD_dato</code>.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        <p>
+            <label for="id_nombre">Nombre</label>
+            <input type="text" name="nombre" id="id_nombre" required placeholder="Nombre del dato">
+        </p>
+        <p>
+            <label for="id_valor">Valor</label>
+            <input type="number" name="valor" id="id_valor" min="0" required placeholder="0">
+        </p>
+        <p>
+            <label for="id_stock">Stock</label>
+            <input type="number" name="stock" id="id_stock" min="0" required placeholder="0">
+        </p>
+        <p>
+            <label for="id_fecha_ingreso">Fecha de ingreso</label>
+            <input type="date" name="fecha_ingreso" id="id_fecha_ingreso" required>
+        </p>
+        <p class="checkbox">
+            <label for="id_activo">
+                <input type="checkbox" name="activo" id="id_activo" checked>
+                Activo
+            </label>
+        </p>
+        <div class="acciones-form">
+            <button class="btn btn-pushable tone-success anim-shimmer btn-pill shadow-sm" type="submit" data-cargando>Guardar</button>
+            <a class="btn btn-outline tone-neutral" href="{% url 'lista' %}">Cancelar</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

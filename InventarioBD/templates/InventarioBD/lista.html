@@ -1,32 +1,106 @@
 {% extends "InventarioBD/base.html" %}
 
-{% block contenido %}
-<h1>Lista de datos</h1>
-<p>Esto está en lista.html. R · Leer: estos datos vienen de la tabla miapp_dato. Hay {{ total }} datos.</p>
+{% block titulo %}Registros · Inventario BD{% endblock %}
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>id</th>
-        <th>nombre</th>
-        <th>valor</th>
-        <th>stock</th>
-        <th>acciones</th>
-    </tr>
-    {% for dato in datos %}
-    <tr>
-        <td>{{ dato.id }}</td>
-        <td>{{ dato.nombre }}</td>
-        <td>{{ dato.valor }}</td>
-        <td>{{ dato.stock }}</td>
-        <td>
-            <a href="{% url 'editar' dato.id %}">Editar</a>
-            <a href="{% url 'eliminar' dato.id %}">Eliminar</a>
-        </td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="6">La tabla está vacía: crea el primer dato.</td>
-    </tr>
-    {% endfor %}
-</table>
+{% block contenido %}
+<div class="aviso">
+    Sesión propia (<code>request.session</code>): esta página la has visitado
+    <strong>{{ visitas }}</strong> vez{{ visitas|pluralize:"es" }} ·
+    última visita: <strong>{{ ultima_visita }}</strong>
+</div>
+
+<div class="tarjeta">
+    <p class="eyebrow">Tabla InventarioBD_dato · R</p>
+    <h1>Registros</h1>
+    <p class="muted">
+        {{ total }} registro{{ total|pluralize }} en la base de datos.
+    </p>
+
+    <div class="tabla-envoltura">
+        <table>
+            <thead>
+                <tr>
+                    <th class="num">id</th>
+                    <th>nombre</th>
+                    <th class="num">valor</th>
+                    <th class="num">stock</th>
+                    <th>fecha ingreso</th>
+                    <th>activo</th>
+                    <th>acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dato in datos %}
+                <tr>
+                    <td class="num">{{ dato.id }}</td>
+                    <td class="nombre">{{ dato.nombre }}</td>
+                    <td class="num">${{ dato.valor|floatformat:0 }}</td>
+                    <td class="num">{{ dato.stock }}</td>
+                    <td>{{ dato.fecha_ingreso }}</td>
+                    <td>
+                        {% if dato.activo %}
+                        <span class="badge badge-ok">Sí</span>
+                        {% else %}
+                        <span class="badge badge-off">No</span>
+                        {% endif %}
+                    </td>
+                    <td class="acciones">
+                        <a class="btn btn-soft tone-info btn-sm" href="{% url 'editar' dato.id %}">Editar</a>
+                        <a class="btn btn-soft tone-danger btn-sm" href="{% url 'eliminar' dato.id %}">Eliminar</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td class="vacio" colspan="7">La tabla está vacía: crea el primer dato.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="tarjeta">
+    <p class="eyebrow">Tabla InventarioBD_producto · R</p>
+    <h1>Productos</h1>
+    <p class="muted">
+        Segunda tabla del modelo, leída desde la vista <code>lista</code>.
+    </p>
+
+    <div class="tabla-envoltura">
+        <table>
+            <thead>
+                <tr>
+                    <th class="num">id</th>
+                    <th>nombre</th>
+                    <th>categoría</th>
+                    <th class="num">precio</th>
+                    <th>disponible</th>
+                    <th>fecha registro</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for producto in productos %}
+                <tr>
+                    <td class="num">{{ producto.id }}</td>
+                    <td class="nombre">{{ producto.nombre }}</td>
+                    <td><span class="badge badge-info">{{ producto.categoria }}</span></td>
+                    <td class="num">${{ producto.precio|floatformat:0 }}</td>
+                    <td>
+                        {% if producto.disponible %}
+                        <span class="badge badge-ok">Sí</span>
+                        {% else %}
+                        <span class="badge badge-off">No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ producto.fecha_registro }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td class="vacio" colspan="6">Todavía no hay productos en la tabla.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}
