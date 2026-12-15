@@ -16,13 +16,17 @@ venv\Scripts\activate        # Windows
 # 2. Instalar dependencias (Django, django-tidb, PyMySQL, mysqlclient)
 pip install -r requirements.txt
 
-# 3. Aplicar las tablas en TiDB Cloud
+# 3. Crear el archivo de credenciales local (NO se sube a Git)
+copy .env.example .env
+#    → editar .env con tus credenciales reales de TiDB Cloud
+
+# 4. Aplicar las tablas en TiDB Cloud
 python manage.py migrate
 
-# 4. Cargar los datos de ejemplo (11 datos + 6 productos)
+# 5. Cargar los datos de ejemplo (11 datos + 6 productos)
 python manage.py loaddata datos.json
 
-# 5. Levantar el servidor
+# 6. Levantar el servidor
 python manage.py runserver
 ```
 
@@ -39,6 +43,18 @@ Luego abre <http://127.0.0.1:8000/>.
 ---
 
 ## Base de datos en TiDB Cloud
+
+**Credenciales:** el usuario y la contraseña de TiDB **no están en el código**.
+Viven en el archivo local `.env` (ignorado por `.gitignore`), que `settings.py`
+carga automáticamente al arrancar:
+
+```env
+TIDB_USER=tu_usuario
+TIDB_PASSWORD=tu_contraseña
+```
+
+Si el archivo falta o está incompleto, el proyecto no arranca y muestra un
+error indicando que copies `.env.example` a `.env`.
 
 El bloque `DATABASES` de `config/settings.py` se conecta a TiDB Cloud:
 
@@ -107,7 +123,10 @@ Sobre la tabla principal (`Dato`), cuatro vistas propias:
 
 - `LoginView` y `LogoutView` en `config/urls.py`, con `login.html`
   (`/login/` y `/logout/`). `LOGIN_URL = "login"` en settings.
-- Las vistas `crear`, `editar` y `eliminar` tienen `@login_required`.
+- **Las cuatro vistas CRUD** (`lista`, `crear`, `editar` y `eliminar`)
+  tienen `@login_required`: sin iniciar sesión, `/` redirige a
+  `/login/?next=/` y los datos no se pueden ver.
+- Las credenciales de la base de datos están fuera del código (ver `.env`).
 - `base.html` muestra si hay sesión iniciada con
   `{% if user.is_authenticated %}` (usuario + botón de cerrar sesión, o
   botón de iniciar sesión).
@@ -116,50 +135,22 @@ Sobre la tabla principal (`Dato`), cuatro vistas propias:
 
 ## Front end
 
-Todas las páginas usan el molde `base.html`, con CSS propio (colores,
-tarjetas, tablas con estilo y botones) para que la interfaz se vea ordenada y
-profesional en escritorio y móvil.
+Todas las páginas usan el molde `base.html`, con CSS propio diseñado en
+**modo oscuro** (tema solicitado explícitamente):
 
----
-
-## Uso de IA
-
-Todo el desarrollo contó con apoyo de un agente de IA (MiMo, corriendo en
-OpenCode). Los prompts principales fueron:
-
-1. **Prompt de revisión:**
-   > «Revisa si falta algo de las condiciones obligatorias de este proyecto.»
-
-   La IA devolvió un checklist con el estado de cada condición.
-
-   - **Se aceptó:** el diagnóstico completo (faltaba el segundo modelo, los
-     campos de fecha/booleano, el botón de admin, todo lo de sesiones y
-     login, y el README).
-   - **Se corrigió de su propuesta:** la IA marcó la condición de TiDB como
-     incompleta solo por la captura; en realidad la configuración estaba bien,
-     así que solo faltaba la evidencia en el README.
-   - **Se descartó:** nada; el checklist resultó acertado.
-
-2. **Prompt de implementación:**
-   > «Agregar lo que falta.»
-
-   La IA creó el modelo `Producto`, agregó `fecha_ingreso` y `activo` a
-   `Dato`, generó la migración `0003` y la aplicó en TiDB, recargó
-   `datos.json`, agregó `LoginView`/`LogoutView`, `login.html`,
-   `@login_required`, el uso de `request.session`, el botón de
-   «Ir al administrador», el registro de modelos en `admin.py`, el CSS de
-   `base.html` y este README.
-
-   - **Se aceptó:** todo lo anterior, probado con `manage.py check`,
-     `migrate` y `loaddata datos.json` (17 objetos cargados).
-   - **Se corrigió:** se eliminó un campo duplicado `stock` que tenía
-     `editar.html`, y las vistas pasaron de `Dato.objects.get()` a
-     `get_object_or_404()`.
-   - **Se descartó:** la IA propuso en un momento dejar la captura de TiDB
-     como texto pendiente; se mantuvo así a propósito para pegar la imagen
-     real del SQL Editor antes de entregar.
-
-3. **Prompt de usuario sobre credenciales:**
-   > «Crear usuario `admin` (Recomendado)»
-
-   Se creó el superusuario `admin` para poder probar login y administrador.
+- **Tipografía:** Inter para la interfaz + JetBrains Mono para IDs, precios
+  y stock (`font-variant-numeric: tabular-nums`, alineados a la derecha).
+- **Paleta:** neutros oscuros propios (no invertidos), bordes *hairline*,
+  acento azul `#2563eb` reservado a elementos interactivos y colores
+  semánticos (verde/ámbar/rojo) solo para estados.
+- **Fondo:** imagen suave de una bodega de vehículos con inventario
+  (estática local en `InventarioBD/static/InventarioBD/fondo-bodega.jpg`,
+  con capa de degradado encima para que el texto siga siendo legible).
+- **Sistema de botones** (inspirado en GoodUI), con clases combinables:
+  - *Variantes:* `solid`, `soft`, `outline`, `dashed`, `ghost`, `link`,
+    `gradient`, `neo`, `pushable`
+  - *Tonos:* `primary`, `neutral`, `success`, `warning`, `danger`, `info`
+  - *Animaciones:* `lift`, `shimmer`, `shine`, `ripple`, `pulse`, `arrow`
+  - *Extras:* tamaños `sm`/`lg`, forma `pill`, sombras `shadow-sm`/`glow`
+    y estado de carga `is-loading` (spinner mientras se envía el formulario)
+- Responsive para escritorio y móvil.
