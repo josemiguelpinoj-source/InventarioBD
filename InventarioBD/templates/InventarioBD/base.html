@@ -2,56 +2,512 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
-    <meta name="theme-color" content="#14181a">
     <title>{% block titulo %}Inventario BD{% endblock %}</title>
-    <meta name="description" content="Inventario BD: tabla de datos en HTML para personas y API JSON en /api/datos/ para programas. Django + Django REST framework + TiDB Cloud.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314181a'/%3E%3Cpath d='M16 6l10 5v11l-10 5-10-5V11z' fill='none' stroke='%236fb3cd' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M6 11l10 5 10-5M16 16v11' fill='none' stroke='%236fb3cd' stroke-width='2'/%3E%3C/svg%3E">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'InventarioBD/estilos.css' %}">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --text: #333333;
+            --light-bg: #f8f9fa;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ============ GRADIENT BACKGROUND ============ */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            z-index: -1;
+            opacity: 0.03;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+        }
+
+        a:hover {
+            color: var(--secondary);
+        }
+
+        .salto {
+            position: absolute;
+            left: -9999px;
+            top: auto;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .logo span {
+            font-size: 2rem;
+        }
+
+        /* ============ NAVIGATION ============ */
+        .nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav a {
+            margin-left: 0;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav a:hover::before {
+            left: 100%;
+        }
+
+        .nav a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .nav a.active {
+            background: var(--secondary);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4);
+            color: var(--dark);
+        }
+
+        .nav a.active::before {
+            display: none;
+        }
+
+        /* ============ SESSION / LOGIN LOGOUT ============ */
+        .sesion {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sesion__usuario {
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .punto {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        /* ============ SEARCH BOX ============ */
+        .search-wrapper {
+            position: relative;
+            margin-left: 2rem;
+        }
+
+        .search-wrapper input {
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            width: 250px;
+        }
+
+        .search-wrapper input:focus {
+            outline: none;
+            width: 350px;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+        }
+
+        .search-wrapper input::placeholder {
+            color: #aaa;
+        }
+
+        .search-wrapper svg {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 1rem;
+            color: #aaa;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        main {
+            max-width: 1200px;
+            margin: 4.5rem auto 2rem;
+            padding: 0 1rem;
+            min-height: 80vh;
+        }
+
+        .breadcrumb {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .breadcrumb a {
+            color: var(--secondary);
+        }
+
+        /* Messages from Django */
+        .avisos {
+            margin-bottom: 1.5rem;
+        }
+        .aviso {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .aviso--success { background: #d4edda; color: #155724; }
+        .aviso--error { background: #f8d7da; color: #721c24; }
+        .aviso--warning { background: #fff3cd; color: #856404; }
+        .aviso--info { background: #d1ecf1; color: #0c5460; }
+
+        /* ============ CARDS ============ */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--light);
+            font-size: 1.3rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title span {
+            background: var(--secondary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* ============ FORMS ============ */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group input:active,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.15);
+        }
+
+        .form-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .form-group input[type="number"]::-moz-appearance {
+            -moz-appearance: textfield;
+        }
+
+        .form-group input::-webkit-outer-spin-button,
+        .form-group input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* ============ BUTTONS ============ */
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            padding: 0.6rem 1.2rem;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-danger {
+            padding: 0.6rem 1.2rem;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-cancel {
+            padding: 0.6rem 1.2rem;
+            background: #bdc3c7;
+            color: #2c3e50;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        /* ============ TABLES ============ */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 0.7rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.7rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: var(--light);
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 4rem;
+            font-size: 0.8rem;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .nav {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .nav a {
+                width: 100%;
+                text-align: center;
+                padding: 0.7rem;
+            }
+
+            .search-wrapper {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .search-wrapper input {
+                width: 100%;
+            }
+
+            .sesion {
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: center;
+            }
+
+            main {
+                margin-top: 7rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav a {
+                font-size: 0.8rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .card-title {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
 </head>
 <body>
+
     <a class="salto" href="#contenido">Saltar al contenido</a>
 
-    <header class="cabecera">
-        <div class="cabecera__inner contenedor">
-            <a class="marca" href="{% url 'lista' %}">
-                <svg class="marca__icono" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M12 2.5 21 7v10l-9 4.5L3 17V7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                    <path d="M3 7l9 4.5L21 7M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                </svg>
-                <span>Inventario</span>
-                <span class="marca__etiqueta">BD</span>
-            </a>
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <span>📦</span> Inventario BD
+            </div>
 
-            <nav class="nav" aria-label="Navegación principal">
-                <a href="{% url 'lista' %}"{% if request.path == "/" %} aria-current="page"{% endif %}>Datos</a>
-                <a href="/api/datos/"{% if request.path|slice:":5" == "/api/" %} aria-current="page"{% endif %}>API</a>
-                {% if user.is_superuser %}
-                <a href="/admin/"{% if request.path|slice:":7" == "/admin/" %} aria-current="page"{% endif %}>Admin</a>
+            <nav class="nav">
+                {% if user.is_authenticated %}
+                <a href="{% url 'lista' %}" {% if request.resolver_match.url_name == 'lista' %}class="active"{% endif %}>📋 Lista</a>
+                <a href="{% url 'crear' %}" {% if request.resolver_match.url_name == 'crear' %}class="active"{% endif %}>➕ Crear</a>
+                <a href="{% url 'logout' %}" style="background: var(--danger);">🚪 Salir</a>
+                {% else %}
+                <a href="{% url 'login' %}" style="background: var(--secondary);">🔐 Iniciar sesión</a>
                 {% endif %}
             </nav>
 
-            <div class="sesion">
-                {% if user.is_authenticated %}
-                    <span class="sesion__usuario"><span class="punto" aria-hidden="true"></span>{{ user.username }}</span>
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button class="btn btn-fantasma btn-chico" type="submit">Cerrar sesión</button>
-                    </form>
-                {% else %}
-                    <a class="btn btn-fantasma btn-chico" href="{% url 'login' %}"{% if request.path|slice:":7" == "/login/" %} aria-current="page"{% endif %}>Iniciar sesión</a>
-                    <a class="btn btn-primario btn-chico" href="{% url 'registro' %}"{% if request.path|slice:":9" == "/registro/" %} aria-current="page"{% endif %}>Crear cuenta</a>
-                {% endif %}
+            <div class="search-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11.742 10.345a6.6 6 0 1 0-1.887 1.843.6.6 0 0 0-.26 1.057L3.359 15c-.44.26-.697.69-.697 1.18 0 .5.24.951.697 1.18l3.853-2.88a6.6 6 0 0 0 1.232-.238 6.6 6 0 0 0-1.232-1.85L13.143 10.35a.6.6 0 0 0-.26-1.057L11.742 10.345z"/>
+                    <path d="M12 6.25a.75.75 0 0 0-.75-.75H5.75a.25.25 0 0 1-.25-.25V3.5a.25.25 0 0 1 .25-.25h6.25a.25.25 0 0 1 .25.25v2.25a.75.75 0 0 0 .75.75zm-8.5.25a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5H3.75z"/>
+                </svg>
+                <input type="text" id="search-input" placeholder="🔍 Buscar datos..." onkeyup="filtrarDatos()">
             </div>
         </div>
     </header>
 
-    <main id="contenido" class="{% block clase_main %}{% endblock %}">
+    <main id="contenido">
         {% if messages %}
         <div class="contenedor avisos" role="status" aria-live="polite">
             {% for mensaje in messages %}
@@ -63,15 +519,75 @@
         {% block contenido %}{% endblock %}
     </main>
 
-    <footer class="pie">
-        <div class="pie__inner contenedor">
-            <p><span class="mono">Inventario BD</span> · Django 5 + Django REST framework · datos en TiDB Cloud</p>
-            <nav aria-label="Enlaces del pie">
-                <a href="/api/datos/">API JSON</a>
+    <footer>
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <p>&copy; 2026 Inventario BD - Sistema de gestión de inventario</p>
+            <nav aria-label="Enlaces del pie" style="margin-top: 0.5rem;">
                 <a href="{% url 'lista' %}">Datos</a>
+                <a href="/api/datos/">API JSON</a>
                 {% if user.is_superuser %}<a href="/admin/">Admin</a>{% endif %}
             </nav>
         </div>
     </footer>
+
+    <script>
+        // Cargar datos dinámicamente sin recargar página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Función para cargar la lista de datos
+            window.cargarDatos = function() {
+                fetch('{% url 'lista_ajax' %}')
+                    .then(response => response.json())
+                    .then(data => {
+                        const tbody = document.querySelector('#datos-table tbody');
+                        if (!tbody) return;
+
+                        // Limpiar filas existentes (excepto la vacía)
+                        const emptyRow = tbody.querySelector('.empty-state');
+                        tbody.innerHTML = '';
+
+                        if (data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="text-align: center; color: #777;">La tabla está vacía: <a href="{% url "crear" %}">crea el primer dato</a>.</td></tr>';
+                            return;
+                        }
+
+                        data.forEach(dato => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${dato.id}</td>
+                                <td>${dato.nombre}</td>
+                                <td style="text-align: right;">${dato.valor}</td>
+                                <td style="text-align: right;">${dato.stock}</td>
+                                <td style="text-align: center; color: var(--primary);">
+                                    <small>ID: ${dato.id}</small>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    })
+                    .catch(error => console.error('Error al cargar datos:', error));
+            };
+
+            // Ejecutar al cargar y cada 30 segundos
+            cargarDatos();
+            setInterval(cargarDatos, 30000);
+        });
+
+        // Filtrar datos en tiempo real
+        function filtrarDatos() {
+            const input = document.getElementById('search-input');
+            const filter = input.value.toUpperCase();
+            const rows = document.querySelectorAll('#datos-table tbody tr');
+
+            rows.forEach(row => {
+                const nombre = row.cells[1].innerText.toUpperCase();
+                if (nombre.indexOf(filter) > -1) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
 </body>
 </html>

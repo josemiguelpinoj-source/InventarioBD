@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+import ssl
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -83,7 +84,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -124,7 +125,7 @@ DATABASES = {
         "PORT": os.environ.get("TIDB_PORT", "4000"),
         "OPTIONS": {
             "charset": "utf8mb4",
-            "ssl": {"check_hostname": False, "verify_mode": 0},
+            "ssl": ssl.create_default_context(),
         },
     }
 }
@@ -154,11 +155,6 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'es-cl'
 
-# A dónde redirigir cuando un usuario no ha iniciado sesión
-LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "lista"
-LOGOUT_REDIRECT_URL = "lista"
-
 TIME_ZONE = 'America/Santiago'
 
 USE_I18N = True
@@ -170,6 +166,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATICFILES_DIRS = [BASE_DIR / 'static']
+
+# Authentication URLs
+LOGIN_URL = '/accounts/login/'
+LOGIN_REDIRECT_URL = '/'
+LOGOUT_REDIRECT_URL = '/accounts/login/'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

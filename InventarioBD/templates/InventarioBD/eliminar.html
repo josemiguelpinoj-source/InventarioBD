@@ -1,0 +1,20 @@
+{% extends "InventarioBD/base.html" %}
+
+{% block contenido %}
+<div class="card" style="border-left: 4px solid var(--danger);">
+    <h1 class="card-title" style="color: var(--danger);">🗑️ Eliminar dato: {{ dato.nombre }}</h1>
+
+    <p style="color: #555;">¿Estás seguro de que quieres borrar este registro? Esta acción no se puede deshacer.</p>
+
+    <p><strong>ID:</strong> {{ dato.id }} | <strong>Valor:</strong> {{ dato.valor }}</p>
+
+    <form method="post" style="margin-top: 1.5rem;">
+        {% csrf_token %}
+        <button type="submit" class="btn-danger">Sí, eliminar permanentemente</button>
+    </form>
+
+    <p style="margin-top: 1.5rem; color: #777;">
+        <a href="{% url 'lista' %}" class="btn-cancel">No, volver a la lista</a>
+    </p>
+</div>
+{% endblock %}
