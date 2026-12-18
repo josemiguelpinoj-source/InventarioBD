@@ -1,0 +1,215 @@
+================================================================
+   INVENTARIO BD - DOCUMENTACION DEL PROYECTO
+   Sistema de Gestion de Inventario
+================================================================
+
+Fecha de actualizacion: Diciembre 2026
+Repositorio: https://github.com/josemiguelpinoj-source/InventarioBD
+
+================================================================
+1. DESCRIPCION GENERAL
+================================================================
+
+Sistema de inventario desarrollado con Django 5.2.20, Django REST
+Framework y TiDB Cloud. Permite gestionar datos de inventario
+(nombre, valor, stock) mediante una interfaz web moderna y una
+API REST de solo lectura.
+
+================================================================
+2. TECNOLOGIAS UTILIZADAS
+================================================================
+
+- Python 3.x
+- Django 5.2.20
+- Django REST Framework
+- TiDB Cloud (base de datos MySQL-compatible)
+- PyMySQL (driver de base de datos)
+- HTML5 / CSS3 / JavaScript
+
+================================================================
+3. ESTRUCTURA DEL PROYECTO
+================================================================
+
+InventarioBD/
+├── config/
+│   ├── settings.py          # Configuracion principal
+│   ├── urls.py              # URLs del proyecto
+│   ├── wsgi.py              # Servidor WSGI
+│   └── asgi.py              # Servidor ASGI
+├── InventarioBD/
+│   ├── models.py            # Modelo Dato
+│   ├── views.py             # Vistas HTML y API
+│   ├── urls.py              # URLs de la aplicacion
+│   ├── admin.py             # Panel de administracion
+│   ├── serializers.py       # Serializador DRF
+│   ├── apps.py              # Configuracion de la app
+│   ├── migrations/          # Migraciones de BD
+│   └── templates/
+│       └── InventarioBD/
+│           ├── base.html    # Plantilla base
+│           ├── lista.html   # Lista de datos
+│           ├── crear.html   # Formulario de creacion
+│           ├── editar.html  # Formulario de edicion
+│           ├── eliminar.html# Confirmacion de eliminacion
+│           ├── login.html   # Inicio de sesion
+│           └── registro.html# Crear cuenta
+├── templates/
+│   └── registration/
+│       └── login.html       # Plantilla de login
+├── static/                  # Archivos estaticos
+├── manage.py                # Utilidad de Django
+├── consultar.py             # Script de consultas SQL
+└── requirements.txt         # Dependencias
+
+================================================================
+4. MODELO DE DATOS
+================================================================
+
+Modelo: Dato
+Tabla: InventarioBD_dato
+
+Campos:
+  - id:      Identificador unico (auto-incremental)
+  - nombre:  Nombre del producto (CharField, max 100)
+  - valor:   Valor del producto (IntegerField)
+  - stock:   Cantidad en stock (IntegerField)
+
+================================================================
+5. ENDPOINTS / RUTAS
+================================================================
+
+--- PAGINAS HTML (requieren autenticacion) ---
+GET  /                  Lista de datos (pagina principal)
+GET  /crear/            Formulario para crear nuevo dato
+POST /crear/            Guardar nuevo dato
+GET  /editar/<id>/      Formulario para editar dato existente
+POST /editar/<id>/      Guardar cambios del dato
+GET  /eliminar/<id>/    Confirmacion de eliminacion
+POST /eliminar/<id>/    Eliminar dato
+
+--- DATOS DINAMICOS (requieren autenticacion) ---
+GET  /ajax/datos/       Datos en JSON para actualizacion AJAX
+
+--- API REST (solo lectura, GET) ---
+GET  /api/datos/        Lista de todos los datos en JSON
+GET  /api/datos/<id>/   Detalle de un dato especifico en JSON
+
+NOTA: La API es SOLO LECTURA. No permite crear, editar ni
+eliminar datos. Para eso usa las paginas HTML con sesion.
+
+--- AUTENTICACION ---
+GET  /accounts/login/   Iniciar sesion
+POST /accounts/login/   Autenticar usuario
+GET  /accounts/logout/  Cerrar sesion
+GET  /registro/         Formulario de registro
+POST /registro/         Crear nueva cuenta
+
+--- ADMINISTRACION ---
+GET  /admin/            Panel de administracion Django
+
+================================================================
+6. SEGURIDAD
+================================================================
+
+- Todas las paginas HTML requieren autenticacion (@login_required)
+- API REST de solo lectura (GET) para publico
+- Credenciales en archivo .env (no se suben a Git)
+- Validadores de contrasena activados
+- CSRF protection en todos los formularios
+- Permisos REST: IsAuthenticatedOrReadOnly
+
+================================================================
+7. CONFIGURACION DE BASE DE DATOS
+================================================================
+
+Motor: django_tidb (TiDB Cloud)
+Host: gateway01.ap-northeast-1.prod.aws.tidbcloud.com
+Puerto: 4000
+
+Variables de entorno requeridas (en archivo .env):
+  - DJANGO_SECRET_KEY    Clave secreta de Django
+  - DJANGO_DEBUG         Modo debug (True/False)
+  - TIDB_USER            Usuario de TiDB
+  - TIDB_PASSWORD        Contrasena de TiDB
+  - TIDB_NAME            Nombre de la base de datos
+  - TIDB_HOST            Host de TiDB
+  - TIDB_PORT            Puerto de TiDB
+
+================================================================
+8. COMANDOS UTILES
+================================================================
+
+# Crear un superusuario (administrador)
+python manage.py createsuperuser
+
+# Aplicar migraciones
+python manage.py migrate
+
+# Crear nuevas migraciones
+python manage.py makemigrations
+
+# Iniciar servidor de desarrollo
+python manage.py runserver
+
+# Ejecutar consultas SQL
+python consultar.py "SELECT * FROM InventarioBD_dato"
+
+# Consulta interactiva
+python consultar.py
+
+================================================================
+9. INSTALACION
+================================================================
+
+1. Clonar el repositorio:
+   git clone https://github.com/josemiguelpinoj-source/InventarioBD.git
+
+2. Crear entorno virtual:
+   python -m venv venv
+   venv\Scripts\activate  (Windows)
+   source venv/bin/activate  (Linux/Mac)
+
+3. Instalar dependencias:
+   pip install -r requirements.txt
+
+4. Configurar archivo .env:
+   Copiar .env.example y completar las credenciales
+
+5. Aplicar migraciones:
+   python manage.py migrate
+
+6. Crear superusuario:
+   python manage.py createsuperuser
+
+7. Iniciar servidor:
+   python manage.py runserver
+
+================================================================
+10. FUNCIONALIDADES
+================================================================
+
+- CRUD completo: Crear, Leer, Actualizar, Eliminar datos
+- Autenticacion de usuarios (login/logout/registro)
+- Interfaz moderna con diseno responsive
+- Busqueda en tiempo real en la tabla
+- Carga dinamica AJAX cada 30 segundos
+- API REST de solo lectura (GET /api/datos/)
+- Panel de administracion Django
+- Estadisticas: total registros, suma valores, stock total
+- Proteccion CSRF en formularios
+- Validacion de contrasena
+
+================================================================
+11. NOTAS TECNICAS
+================================================================
+
+- La API usa ReadOnlyModelViewSet (solo GET)
+- Django REST Framework habilitado en INSTALLED_APPS
+- PyMySQL instalado como driver MySQL
+- Templates encontrados en InventarioBD/templates/ y templates/
+- Idioma: es-cl (Chile)
+- Zona horaria: America/Santiago
+
+================================================================
+FIN DE DOCUMENTACION
+================================================================

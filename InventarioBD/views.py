@@ -10,11 +10,7 @@ from .serializers import DatoSerializer
 
 
 # Paso 3 · La página: los datos en HTML, para personas.
-<<<<<<< HEAD
-# Ver es libre; escribir es trabajo del administrador (API o /admin/).
-=======
 @login_required
->>>>>>> ddca76e21f9fcca01ea458ed4e2ac5ebf9142ea3
 def lista(request):
     datos = list(Dato.objects.all())
     return render(
@@ -29,21 +25,6 @@ def lista(request):
     )
 
 
-<<<<<<< HEAD
-# Paso 5 · La API: los mismos datos en JSON, para programas.
-# Ver (GET) es libre para cualquiera; escribir (POST, PUT, DELETE) es solo
-# para el usuario administrador (is_staff, el mismo que entra a /admin/).
-# El resto recibe 403 y en la vista navegable no aparece el formulario.
-class IsAdminOrReadOnly(permissions.BasePermission):
-    message = "Solo el administrador puede modificar estos datos."
-
-    def has_permission(self, request, view):
-        if request.method in permissions.SAFE_METHODS:
-            return True
-        return bool(request.user and request.user.is_staff)
-
-
-=======
 # R · Leer: datos en formato JSON para carga dinámica AJAX
 @login_required
 def lista_ajax(request):
@@ -87,8 +68,18 @@ def eliminar(request, id):
     return render(request, "InventarioBD/eliminar.html", {"dato": dato})
 
 
-# Paso 5 · La API: los mismos datos en JSON, para programas
->>>>>>> ddca76e21f9fcca01ea458ed4e2ac5ebf9142ea3
+# Paso 5 · La API: los mismos datos en JSON, para programas.
+# Ver (GET) es libre para cualquiera; escribir (POST, PUT, DELETE) es solo
+# para el usuario administrador (is_staff). El resto recibe 403.
+class IsAdminOrReadOnly(permissions.BasePermission):
+    message = "Solo el administrador puede modificar estos datos."
+
+    def has_permission(self, request, view):
+        if request.method in permissions.SAFE_METHODS:
+            return True
+        return bool(request.user and request.user.is_staff)
+
+
 class DatoViewSet(viewsets.ModelViewSet):
     queryset = Dato.objects.all()
     serializer_class = DatoSerializer
