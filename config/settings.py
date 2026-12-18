@@ -12,7 +12,6 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
-import ssl
 
 from django.core.exceptions import ImproperlyConfigured
 
@@ -45,7 +44,14 @@ if not SECRET_KEY:
         raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DEBUG is disabled.")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-ALLOWED_HOSTS = []
+# Hosts permitidos (en producción: define DJANGO_ALLOWED_HOSTS con tu dominio)
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get(
+        "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,[::1],testserver"
+    ).split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -57,8 +63,10 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    "rest_framework",
     'InventarioBD',
 ]
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -93,27 +101,33 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+# Base de datos: TiDB Cloud (MySQL compatible)
+# Las credenciales salen del archivo .env (TIDB_USER / TIDB_PASSWORD);
+# nunca se escriben en el código ni se suben a Git.
+TIDB_USER = os.environ.get("TIDB_USER", "")
+TIDB_PASSWORD = os.environ.get("TIDB_PASSWORD", "")
+if not TIDB_USER or not TIDB_PASSWORD:
+    raise ImproperlyConfigured(
+        "Faltan las credenciales de la base de datos: define TIDB_USER y "
+        "TIDB_PASSWORD en el archivo .env (copia .env.example)."
+    )
+
 DATABASES = {
     "default": {
         "ENGINE": "django_tidb",
-        "NAME": "InventarioBD",
-        "USER": os.environ.get("TIDB_USER", ""),
-        "PASSWORD": os.environ.get("TIDB_PASSWORD", ""),
-        "HOST": "gateway01.ap-northeast-1.prod.aws.tidbcloud.com",
-        "PORT": "4000",
-        # PyMySQL no entiende "ssl_mode"; se pasa un contexto TLS verificado
-        # (TiDB Cloud exige TLS para el gateway).
-        "OPTIONS": {"ssl": ssl.create_default_context()},
+        "NAME": os.environ.get("TIDB_NAME", "InventarioBD"),
+        "USER": TIDB_USER,
+        "PASSWORD": TIDB_PASSWORD,
+        "HOST": os.environ.get(
+            "TIDB_HOST", "gateway01.ap-northeast-1.prod.aws.tidbcloud.com"
+        ),
+        "PORT": os.environ.get("TIDB_PORT", "4000"),
+        "OPTIONS": {
+            "charset": "utf8mb4",
+            "ssl": {"check_hostname": False, "verify_mode": 0},
+        },
     }
 }
-
-# Las credenciales de la base de datos viven en el archivo local .env
-# (TIDB_USER / TIDB_PASSWORD). Si no existen, el proyecto no arranca.
-if not DATABASES["default"]["USER"] or not DATABASES["default"]["PASSWORD"]:
-    raise ImproperlyConfigured(
-        "Faltan TIDB_USER / TIDB_PASSWORD. Copia .env.example a .env "
-        "y completa tus credenciales (el archivo .env no se sube a Git)."
-    )
 
 
 # Password validation
@@ -161,3 +175,13 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Paso 8: proteger la API
+# Ver (GET): cualquiera. Crear, editar y eliminar: solo con sesión iniciada.
+# Sin sesión, POST/PUT/DELETE responden 403 Forbidden.
+REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticatedOrReadOnly",
+    ],
+}

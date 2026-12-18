@@ -1,106 +1,137 @@
 {% extends "InventarioBD/base.html" %}
+{% load static %}
 
-{% block titulo %}Registros · Inventario BD{% endblock %}
+{% block titulo %}Datos · Inventario BD{% endblock %}
 
 {% block contenido %}
-<div class="aviso">
-    Sesión propia (<code>request.session</code>): esta página la has visitado
-    <strong>{{ visitas }}</strong> vez{{ visitas|pluralize:"es" }} ·
-    última visita: <strong>{{ ultima_visita }}</strong>
-</div>
-
-<div class="tarjeta">
-    <p class="eyebrow">Tabla InventarioBD_dato · R</p>
-    <h1>Registros</h1>
-    <p class="muted">
-        {{ total }} registro{{ total|pluralize }} en la base de datos.
-    </p>
-
-    <div class="tabla-envoltura">
-        <table>
-            <thead>
-                <tr>
-                    <th class="num">id</th>
-                    <th>nombre</th>
-                    <th class="num">valor</th>
-                    <th class="num">stock</th>
-                    <th>fecha ingreso</th>
-                    <th>activo</th>
-                    <th>acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for dato in datos %}
-                <tr>
-                    <td class="num">{{ dato.id }}</td>
-                    <td class="nombre">{{ dato.nombre }}</td>
-                    <td class="num">${{ dato.valor|floatformat:0 }}</td>
-                    <td class="num">{{ dato.stock }}</td>
-                    <td>{{ dato.fecha_ingreso }}</td>
-                    <td>
-                        {% if dato.activo %}
-                        <span class="badge badge-ok">Sí</span>
-                        {% else %}
-                        <span class="badge badge-off">No</span>
-                        {% endif %}
-                    </td>
-                    <td class="acciones">
-                        <a class="btn btn-soft tone-info btn-sm" href="{% url 'editar' dato.id %}">Editar</a>
-                        <a class="btn btn-soft tone-danger btn-sm" href="{% url 'eliminar' dato.id %}">Eliminar</a>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td class="vacio" colspan="7">La tabla está vacía: crea el primer dato.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+<!-- Hero: foto real del proyecto (static/InventarioBD/fondo-bodega.jpg) -->
+<section class="hero">
+    <img class="hero__media" src="{% static 'InventarioBD/fondo-bodega.jpg' %}"
+         alt="Bodega con estanterías de cajas y un auto clásico rojo y blanco"
+         width="1600" height="1067" fetchpriority="high">
+    <div class="hero__capa" aria-hidden="true"></div>
+    <div class="contenedor">
+        <p class="eyebrow">Tabla <span class="mono">InventarioBD_dato</span> · TiDB Cloud</p>
+        <h1>Inventario</h1>
+        <p class="lead">Los mismos registros en dos formatos: esta página es para personas y
+            <a href="/api/datos/" style="color:var(--primary-claro)">/api/datos/</a> es la API JSON para programas.
+            La lectura es libre; para crear, editar o eliminar hay que iniciar sesión.</p>
+        <div class="hero__acciones">
+            <a class="btn btn-primario" href="/api/datos/">Abrir la API</a>
+            <a class="btn btn-claro" href="#registros">Ver la tabla</a>
+        </div>
     </div>
+</section>
+
+<div class="contenedor">
+    <!-- Franja de cifras -->
+    <section class="franja" aria-label="Resumen">
+        <div class="franja__dato">
+            <p class="eyebrow">Registros</p>
+            <span class="franja__valor">{{ total }}</span>
+        </div>
+        <div class="franja__dato">
+            <p class="eyebrow">Suma de valores</p>
+            <span class="franja__valor">{{ suma }}</span>
+        </div>
+        <div class="franja__dato">
+            <p class="eyebrow">Unidades en stock</p>
+            <span class="franja__valor">{{ stock_total }}</span>
+        </div>
+    </section>
+
+    <section class="seccion" id="registros" aria-labelledby="titulo-registros">
+        <div class="barra">
+            <div>
+                <p class="eyebrow">Paso 3 · la página</p>
+                <h2 id="titulo-registros">Registros</h2>
+            </div>
+
+            <div class="buscador">
+                <label class="eyebrow" for="buscar">Filtrar</label>
+                <svg class="buscador__icono" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="m16.5 16.5 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input id="buscar" type="search" placeholder="Buscar por nombre o valor…"
+                       autocomplete="off" spellcheck="false" aria-describedby="contador">
+            </div>
+        </div>
+
+        <p class="contador" id="contador" role="status" aria-live="polite">
+            Mostrando <b>{{ total }}</b> de {{ total }} registros
+        </p>
+
+        <div class="envoltorio-tabla" style="margin-top: var(--space-3)">
+            <table class="ledger">
+                <caption>Lectura libre · escritura con sesión iniciada</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="col-id">id</th>
+                        <th scope="col">nombre</th>
+                        <th scope="col" class="col-valor">valor</th>
+                        <th scope="col" class="col-valor">stock</th>
+                    </tr>
+                </thead>
+                <tbody id="filas">
+                    {% for dato in datos %}
+                    <tr data-buscar="{{ dato.nombre|lower }} {{ dato.valor }} {{ dato.stock }}">
+                        <td class="col-id">{{ dato.id }}</td>
+                        <td class="col-nombre">{{ dato.nombre }}</td>
+                        <td class="col-valor">{{ dato.valor }}</td>
+                        <td class="col-valor">{{ dato.stock }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr data-vacio>
+                        <td class="vacio" colspan="4">
+                            No hay registros en la tabla. Crea el primero desde
+                            <a href="/api/datos/">la API</a>.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="nota">
+            {% if user.is_authenticated %}
+            <p><strong>Sesión iniciada como <span class="mono">{{ user.username }}</span>.</strong>
+                En <a href="/api/datos/">la API</a> puedes crear, editar y eliminar registros
+                (POST, PUT y DELETE).</p>
+            <a class="btn btn-secundario btn-chico" href="/api/datos/">Ir a la API</a>
+            {% else %}
+            <p><strong>Cualquiera puede leer.</strong>
+                Para crear, editar o eliminar registros en <a href="/api/datos/">la API</a> necesitas
+                <a href="{% url 'login' %}">iniciar sesión</a>.</p>
+            <a class="btn btn-primario btn-chico" href="{% url 'login' %}">Iniciar sesión</a>
+            {% endif %}
+        </div>
+    </section>
 </div>
 
-<div class="tarjeta">
-    <p class="eyebrow">Tabla InventarioBD_producto · R</p>
-    <h1>Productos</h1>
-    <p class="muted">
-        Segunda tabla del modelo, leída desde la vista <code>lista</code>.
-    </p>
+<script>
+(function () {
+    var input = document.getElementById("buscar");
+    var contador = document.getElementById("contador");
+    if (!input || !contador) return;
 
-    <div class="tabla-envoltura">
-        <table>
-            <thead>
-                <tr>
-                    <th class="num">id</th>
-                    <th>nombre</th>
-                    <th>categoría</th>
-                    <th class="num">precio</th>
-                    <th>disponible</th>
-                    <th>fecha registro</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for producto in productos %}
-                <tr>
-                    <td class="num">{{ producto.id }}</td>
-                    <td class="nombre">{{ producto.nombre }}</td>
-                    <td><span class="badge badge-info">{{ producto.categoria }}</span></td>
-                    <td class="num">${{ producto.precio|floatformat:0 }}</td>
-                    <td>
-                        {% if producto.disponible %}
-                        <span class="badge badge-ok">Sí</span>
-                        {% else %}
-                        <span class="badge badge-off">No</span>
-                        {% endif %}
-                    </td>
-                    <td>{{ producto.fecha_registro }}</td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td class="vacio" colspan="6">Todavía no hay productos en la tabla.</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-</div>
+    var filas = Array.prototype.slice.call(document.querySelectorAll("#filas tr[data-buscar]"));
+    var total = filas.length;
+    var vacio = document.querySelector("#filas tr[data-vacio]");
+
+    input.addEventListener("input", function () {
+        var q = input.value.trim().toLowerCase();
+        var visibles = 0;
+
+        filas.forEach(function (fila) {
+            var coincide = !q || fila.getAttribute("data-buscar").indexOf(q) !== -1;
+            fila.hidden = !coincide;
+            if (coincide) visibles++;
+        });
+
+        contador.innerHTML = "Mostrando <b>" + visibles + "</b> de " + total + " registros";
+        if (vacio) vacio.hidden = visibles > 0;
+    });
+})();
+</script>
 {% endblock %}

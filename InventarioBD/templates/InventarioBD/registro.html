@@ -1,0 +1,34 @@
+{% extends "InventarioBD/base.html" %}
+{% load static %}
+
+{% block titulo %}Crear cuenta · Inventario BD{% endblock %}
+
+{% block contenido %}
+<div class="auth">
+<section class="auth__form">
+    <p class="eyebrow">Paso 7 · registro</p>
+    <h1>Crear cuenta</h1>
+    <p class="lead">Crea tu usuario para crear, editar y eliminar registros en la API.
+        Ver el listado es libre, con o sin cuenta.</p>
+
+    <form method="post" class="formulario" novalidate>
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-primario btn-block" type="submit">Crear cuenta</button>
+    </form>
+
+    <p class="auth__cambio">¿Ya tienes cuenta? <a href="{% url 'login' %}">Iniciar sesión</a></p>
+</section>
+
+<aside class="auth__marca">
+    <img src="{% static 'InventarioBD/fondo-bodega.jpg' %}"
+         alt="Bodega con estanterías de cajas y un auto clásico"
+         width="1600" height="1067" loading="lazy">
+    <div>
+        <p class="eyebrow">Inventario BD</p>
+        <strong>Una tabla, dos públicos: personas en la página, programas en la API.</strong>
+        <p>Lectura libre para cualquiera; la escritura (crear, editar y eliminar) exige sesión iniciada.</p>
+    </div>
+</aside>
+</div>
+{% endblock %}
