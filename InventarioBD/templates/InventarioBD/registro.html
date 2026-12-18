@@ -8,8 +8,9 @@
 <section class="auth__form">
     <p class="eyebrow">Paso 7 · registro</p>
     <h1>Crear cuenta</h1>
-    <p class="lead">Crea tu usuario para crear, editar y eliminar registros en la API.
-        Ver el listado es libre, con o sin cuenta.</p>
+    <p class="lead">Crea tu usuario para iniciar sesión en la página.
+        Ver el listado es libre, con o sin cuenta; crear, editar y eliminar
+        registros es solo para el usuario administrador.</p>
 
     <form method="post" class="formulario" novalidate>
         {% csrf_token %}
@@ -27,7 +28,7 @@
     <div>
         <p class="eyebrow">Inventario BD</p>
         <strong>Una tabla, dos públicos: personas en la página, programas en la API.</strong>
-        <p>Lectura libre para cualquiera; la escritura (crear, editar y eliminar) exige sesión iniciada.</p>
+        <p>Lectura libre para cualquiera; la escritura (crear, editar y eliminar) es solo para el usuario administrador.</p>
     </div>
 </aside>
 </div>

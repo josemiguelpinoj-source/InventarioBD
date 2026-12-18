@@ -15,7 +15,8 @@
         <h1>Inventario</h1>
         <p class="lead">Los mismos registros en dos formatos: esta página es para personas y
             <a href="/api/datos/" style="color:var(--primary-claro)">/api/datos/</a> es la API JSON para programas.
-            La lectura es libre; para crear, editar o eliminar hay que iniciar sesión.</p>
+            La lectura es libre; para crear, editar o eliminar registros hace
+            falta el usuario <a href="/admin/" style="color:var(--primary-claro)">administrador</a>.</p>
         <div class="hero__acciones">
             <a class="btn btn-primario" href="/api/datos/">Abrir la API</a>
             <a class="btn btn-claro" href="#registros">Ver la tabla</a>
@@ -64,7 +65,7 @@
 
         <div class="envoltorio-tabla" style="margin-top: var(--space-3)">
             <table class="ledger">
-                <caption>Lectura libre · escritura con sesión iniciada</caption>
+                <caption>Lectura libre · escritura solo para el administrador</caption>
                 <thead>
                     <tr>
                         <th scope="col" class="col-id">id</th>
@@ -84,8 +85,8 @@
                     {% empty %}
                     <tr data-vacio>
                         <td class="vacio" colspan="4">
-                            No hay registros en la tabla. Crea el primero desde
-                            <a href="/api/datos/">la API</a>.
+                            No hay registros en la tabla. Crea el primero en
+                            <a href="/api/datos/">la API</a> con el usuario administrador.
                         </td>
                     </tr>
                     {% endfor %}
@@ -96,13 +97,19 @@
         <div class="nota">
             {% if user.is_authenticated %}
             <p><strong>Sesión iniciada como <span class="mono">{{ user.username }}</span>.</strong>
+                {% if user.is_staff %}
                 En <a href="/api/datos/">la API</a> puedes crear, editar y eliminar registros
-                (POST, PUT y DELETE).</p>
+                (POST, PUT y DELETE).
+                {% else %}
+                Puedes ver los datos; crear, editar y eliminar en
+                <a href="/api/datos/">la API</a> es solo para el administrador.
+                {% endif %}
+            </p>
             <a class="btn btn-secundario btn-chico" href="/api/datos/">Ir a la API</a>
             {% else %}
             <p><strong>Cualquiera puede leer.</strong>
-                Para crear, editar o eliminar registros en <a href="/api/datos/">la API</a> necesitas
-                <a href="{% url 'login' %}">iniciar sesión</a>.</p>
+                Para crear, editar o eliminar registros necesitas el usuario administrador
+                en <a href="/api/datos/">la API</a> o en <a href="/admin/">el admin</a>.</p>
             <a class="btn btn-primario btn-chico" href="{% url 'login' %}">Iniciar sesión</a>
             {% endif %}
         </div>

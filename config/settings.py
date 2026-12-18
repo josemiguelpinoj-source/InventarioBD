@@ -178,8 +178,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # Paso 8: proteger la API
-# Ver (GET): cualquiera. Crear, editar y eliminar: solo con sesión iniciada.
-# Sin sesión, POST/PUT/DELETE responden 403 Forbidden.
+# Ver (GET): cualquiera. Escribir (POST/PUT/DELETE): solo el administrador.
+# El permiso real lo define DatoViewSet (IsAdminOrReadOnly); este valor es el
+# respaldo por defecto para el resto de vistas.
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticatedOrReadOnly",

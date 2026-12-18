@@ -1,7 +1,8 @@
 # Inventario BD
 
 Aplicación Django con una página que muestra una tabla y una API REST
-(Django REST framework) que permite ver, crear, editar y eliminar esos datos.
+(Django REST framework) que devuelve esos datos en JSON y permite crear,
+editar y eliminar registros, **solo con el usuario administrador**.
 
 ## La aplicación
 
@@ -66,10 +67,11 @@ Direcciones (responden en JSON):
 | Dirección | Método | Qué hace | Código |
 |---|---|---|---|
 | `/api/datos/` | `GET` | Lista todos los datos | 200 |
-| `/api/datos/` | `POST` | Crea un dato nuevo | 201 |
+| `/api/datos/` | `POST` | Crea un dato nuevo (solo administrador) | 201 |
 | `/api/datos/<id>/` | `GET` | Muestra un dato por su id | 200 |
-| `/api/datos/<id>/` | `PUT` | Edita nombre, valor y stock | 200 |
-| `/api/datos/<id>/` | `DELETE` | Elimina un dato | 204 |
+| `/api/datos/<id>/` | `PUT` | Edita nombre, valor y stock (solo administrador) | 200 |
+| `/api/datos/<id>/` | `DELETE` | Elimina un dato (solo administrador) | 204 |
+
 El `POST` y el `PUT` aceptan, por ejemplo:
 
 ```json
@@ -79,9 +81,17 @@ El `POST` y el `PUT` aceptan, por ejemplo:
 Si falta `nombre` o `valor` responde **400 Bad Request**; si el `id` no existe,
 **404 Not Found**.
 
-**Seguridad:** `rest_framework.permissions.IsAuthenticatedOrReadOnly` en
-`config/settings.py`. **Ver es libre**: el `GET` de la página `/` y de la API
-responde **200** sin sesión. **Crear, editar y eliminar exige sesión iniciada**:
-sin ella, `POST`, `PUT` y `DELETE` responden **403 Forbidden**. Para iniciar
-sesión está la página `/login/` (o el botón «Log in» de Django REST framework
-en <http://127.0.0.1:8000/api/datos/>).
+**Seguridad:** permiso `IsAdminOrReadOnly` en `InventarioBD/views.py`.
+
+- **Ver es libre**: el `GET` de la página `/` y de la API responde **200**
+  sin sesión.
+- **Escribir es solo del administrador**: `POST`, `PUT` y `DELETE` los acepta
+  únicamente el usuario con `is_staff` (el de `/admin/`, creado con
+  `python manage.py createsuperuser`). Cualquier otro usuario registrado o
+  visitante sin sesión recibe **403 Forbidden**.
+- En la vista navegable de <http://127.0.0.1:8000/api/datos/> el formulario
+  de escritura (pestañas «Raw data» / «HTML form») **solo aparece cuando
+  inicia sesión el administrador**; el resto ve únicamente los datos.
+
+Para iniciar sesión está la página `/login/` (o el botón «Log in» de Django
+REST framework en <http://127.0.0.1:8000/api/datos/>).

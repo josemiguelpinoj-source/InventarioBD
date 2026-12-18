@@ -8,9 +8,9 @@
 <section class="auth__form">
     <p class="eyebrow">Paso 7 · login</p>
     <h1>Iniciar sesión</h1>
-    <p class="lead">Entra para crear, editar y eliminar registros desde
-        <a href="/api/datos/">/api/datos/</a> y usar el <a href="/admin/">admin</a>.
-        Ver los datos es libre.</p>
+    <p class="lead">Entra para crear, editar y eliminar registros en
+        <a href="/api/datos/">/api/datos/</a> (solo el administrador) y usar el
+        <a href="/admin/">admin</a>. Ver los datos es libre.</p>
 
     <form method="post" class="formulario" novalidate>
         {% csrf_token %}
@@ -28,7 +28,7 @@
     <div>
         <p class="eyebrow">Inventario BD</p>
         <strong>Una tabla, dos públicos: personas en la página, programas en la API.</strong>
-        <p>Lectura libre para cualquiera; la escritura (crear, editar y eliminar) exige sesión iniciada.</p>
+        <p>Lectura libre para cualquiera; la escritura (crear, editar y eliminar) es solo para el usuario administrador.</p>
     </div>
 </aside>
 </div>
