@@ -7,5 +7,6 @@ urlpatterns = [
     path("crear/", views.crear, name="crear"),
     path("editar/<int:id>/", views.editar, name="editar"),
     path("eliminar/<int:id>/", views.eliminar, name="eliminar"),
+    path("ajax/datos/", views.lista_ajax, name="lista_ajax"),
 ]
 

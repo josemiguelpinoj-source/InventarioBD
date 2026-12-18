@@ -1,23 +1,534 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Inventario BD</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --text: #333333;
+            --light-bg: #f8f9fa;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: var(--light-bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+        }
+
+        a:hover {
+            color: var(--secondary);
+        }
+
+        /* ============ GRADIENT BACKGROUND ============ */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            z-index: -1;
+            opacity: 0.03;
+        }
+
+        /* ============ HEADER ============ */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .logo {
+            font-size: 1.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .logo span {
+            font-size: 2rem;
+        }
+
+        /* ============ NAVIGATION ============ */
+        .nav {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav a {
+            margin-left: 0;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav a:hover::before {
+            left: 100%;
+        }
+
+        .nav a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .nav a.active {
+            background: var(--secondary);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.4);
+            color: var(--dark);
+        }
+
+        .nav a.active::before {
+            display: none;
+        }
+
+        /* ============ SEARCH BOX ============ */
+        .search-wrapper {
+            position: relative;
+            margin-left: 2rem;
+        }
+
+        .search-wrapper input {
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            width: 250px;
+        }
+
+        .search-wrapper input:focus {
+            outline: none;
+            width: 350px;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+        }
+
+        .search-wrapper input::placeholder {
+            color: #aaa;
+        }
+
+        .search-wrapper svg {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1rem;
+            height: 1rem;
+            color: #aaa;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        main {
+            max-width: 1200px;
+            margin: 4.5rem auto 2rem;
+            padding: 0 1rem;
+            min-height: 80vh;
+        }
+
+        .breadcrumb {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        .breadcrumb a {
+            color: var(--secondary);
+        }
+
+        /* ============ CARDS ============ */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--secondary);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+        }
+
+        .card-title {
+            margin-top: 0;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--light);
+            font-size: 1.3rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title span {
+            background: var(--secondary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* ============ FORMS ============ */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: var(--primary);
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group input:active,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.15);
+        }
+
+        .form-group input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .form-group input[type="number"]::-moz-appearance {
+            -moz-appearance: textfield;
+        }
+
+        .form-group input::-webkit-outer-spin-button,
+        .form-group input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* ============ BUTTONS ============ */
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            padding: 0.6rem 1.2rem;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-danger {
+            padding: 0.6rem 1.2rem;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-cancel {
+            padding: 0.6rem 1.2rem;
+            background: #bdc3c7;
+            color: #2c3e50;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .btn-icon {
+            width: auto;
+            padding: 0.4rem 0.8rem;
+            background: none;
+            border: none;
+            color: white;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        /* ============ TABLES ============ */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 0.7rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.7rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:nth-child(even) {
+            background: var(--light);
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 4rem;
+            font-size: 0.8rem;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+            
+            .nav {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .nav a {
+                width: 100%;
+                text-align: center;
+                padding: 0.7rem;
+            }
+            
+            .search-wrapper {
+                width: 100%;
+                margin-left: 0;
+                order: 3;
+            }
+            
+            .search-wrapper input {
+                width: 100%;
+            }
+            
+            main {
+                margin-top: 7rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .nav a {
+                font-size: 0.8rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .card-title {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
 </head>
 <body>
+
     <header>
-        <p>Encabezado: esto está en base.html</p>
-        <nav>
-            <a href="{% url 'lista' %}">Lista</a>
-            <a href="{% url 'crear' %}">Crear dato</a>
-        </nav>
-       
+        <div class="header-container">
+            <div class="logo">
+                <span>📦</span> Inventario BD
+            </div>
+
+            <nav class="nav">
+                {% if user.is_authenticated %}
+                <a href="{% url 'lista' %}" {% if request.resolver_match.url_name == 'lista' %}class="active"{% endif %}>📋 Lista</a>
+                <a href="{% url 'crear' %}" {% if request.resolver_match.url_name == 'crear' %}class="active"{% endif %}>➕ Crear</a>
+                <a href="{% url 'logout' %}" style="background: var(--danger);">🚪 Salir</a>
+                {% else %}
+                <a href="{% url 'login' %}" style="background: var(--secondary);">🔐 Iniciar sesión</a>
+                {% endif %}
+            </nav>
+
+            <div class="search-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M11.742 10.345a6.6 6 0 1 0-1.887 1.843.6.6 0 0 0-.26 1.057L3.359 15c-.44.26-.697.69-.697 1.18 0 .5.24.951.697 1.18l3.853-2.88a6.6 6 0 0 0 1.232-.238 6.6 6 0 0 0-1.232-1.85L13.143 10.35a.6.6 0 0 0-.26-1.057L11.742 10.345z"/>
+                    <path d="M12 6.25a.75.75 0 0 0-.75-.75H5.75a.25.25 0 0 1-.25-.25V3.5a.25.25 0 0 1 .25-.25h6.25a.25.25 0 0 1 .25.25v2.25a.75.75 0 0 0 .75.75zm-8.5.25a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5H3.75z"/>
+                </svg>
+                <input type="text" id="search-input" placeholder="� Buscar datos..." onkeyup="filtrarDatos()">
+            </div>
+        </div>
     </header>
+
     <main>
         {% block contenido %}{% endblock %}
     </main>
+
     <footer>
-        <p>Pie de página: esto está en base.html</p>
+        <p>&copy; 2026 Inventario BD - Sistema de gestión de inventario</p>
     </footer>
+
+    <script>
+        // Cargar datos dinámicamente sin recargar página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Función para cargar la lista de datos
+            window.cargarDatos = function() {
+                fetch('{% url 'lista_ajax' %}')
+                    .then(response => response.json())
+                    .then(data => {
+                        const tbody = document.querySelector('#datos-table tbody');
+                        if (!tbody) return;
+                        
+                        // Limpiar filas existentes (excepto la vacía)
+                        const emptyRow = tbody.querySelector('.empty-state');
+                        tbody.innerHTML = '';
+                        
+                        if (data.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="text-align: center; color: #777;">La tabla está vacía: <a href="{% url "crear" %}">crea el primer dato</a>.</td></tr>';
+                            return;
+                        }
+                        
+                        data.forEach(dato => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${dato.id}</td>
+                                <td>${dato.nombre}</td>
+                                <td style="text-align: right;">${dato.valor}</td>
+                                <td style="text-align: right;">${dato.stock}</td>
+                                <td style="text-align: center; color: var(--primary);">
+                                    <small>ID: ${dato.id}</small>
+                                </td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    })
+                    .catch(error => console.error('Error al cargar datos:', error));
+            };
+            
+            // Ejecutar al cargar y cada 30 segundos
+            cargarDatos();
+            setInterval(cargarDatos, 30000);
+        });
+
+        // Filtrar datos en tiempo real
+        function filtrarDatos() {
+            const input = document.getElementById('search-input');
+            const filter = input.value.toUpperCase();
+            const rows = document.querySelectorAll('#datos-table tbody tr');
+            
+            rows.forEach(row => {
+                const nombre = row.cells[1].innerText.toUpperCase();
+                if (nombre.indexOf(filter) > -1) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+
 </body>
 </html>

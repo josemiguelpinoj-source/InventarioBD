@@ -1,32 +1,48 @@
 {% extends "InventarioBD/base.html" %}
 
 {% block contenido %}
-<h1>Lista de datos</h1>
-<p>Esto está en lista.html. R · Leer: estos datos vienen de la tabla miapp_dato. Hay {{ total }} datos.</p>
+<div class="card">
+    <h1 class="card-title">
+        <span>📋</span> Lista de datos
+    </h1>
 
-<table border="1" cellpadding="6">
-    <tr>
-        <th>id</th>
-        <th>nombre</th>
-        <th>valor</th>
-        <th>stock</th>
-        <th>acciones</th>
-    </tr>
-    {% for dato in datos %}
-    <tr>
-        <td>{{ dato.id }}</td>
-        <td>{{ dato.nombre }}</td>
-        <td>{{ dato.valor }}</td>
-        <td>{{ dato.stock }}</td>
-        <td>
-            <a href="{% url 'editar' dato.id %}">Editar</a>
-            <a href="{% url 'eliminar' dato.id %}">Eliminar</a>
-        </td>
-    </tr>
-    {% empty %}
-    <tr>
-        <td colspan="6">La tabla está vacía: crea el primer dato.</td>
-    </tr>
-    {% endfor %}
-</table>
+    <div class="breadcrumb">
+        <a href="{% url 'lista' %}">Inicio »</a> Lista de datos
+    </div>
+
+    <p>Total de datos: {{ total }}</p>
+
+    <table id="datos-table">
+        <thead>
+            <tr style="background: var(--primary); color: white;">
+                <th style="padding: 0.7rem; text-align: left;">ID</th>
+                <th style="padding: 0.7rem; text-align: left;">Nombre</th>
+                <th style="padding: 0.7rem; text-align: left;">Valor</th>
+                <th style="padding: 0.7rem; text-align: left;">Stock</th>
+                <th style="padding: 0.7rem; text-align: left;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dato in datos %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 0.7rem;">{{ dato.id }}</td>
+                <td style="padding: 0.7rem;">{{ dato.nombre }}</td>
+                <td style="padding: 0.7rem; text-align: right;">{{ dato.valor }}</td>
+                <td style="padding: 0.7rem; text-align: right;">{{ dato.stock }}</td>
+                <td style="padding: 0.7rem;">
+                    <a href="{% url 'editar' dato.id %}" style="color: var(--secondary); margin-right: 0.5rem;">📝 Editar</a>
+                    <form method="post" style="display: inline;" action="{% url 'eliminar' dato.id %}">
+                        {% csrf_token %}
+                        <button type="submit" style="color: var(--danger);">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="padding: 1rem; text-align: center; color: #777;">La tabla está vacía: <a href="{% url 'crear' %}">crea el primer dato</a>.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% endblock %}
