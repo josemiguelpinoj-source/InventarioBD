@@ -1,4 +1,7 @@
 {% extends "InventarioBD/base.html" %}
+{% load static %}
+
+{% block titulo %}Datos · Inventario BD{% endblock %}
 
 {% block contenido %}
 <div class="card">
@@ -10,7 +13,21 @@
         <a href="{% url 'lista' %}">Inicio »</a> Lista de datos
     </div>
 
-    <p>Total de datos: {{ total }}</p>
+    <!-- Resumen de estadísticas -->
+    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 120px; background: var(--light); padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.875rem; color: #666;">Registros</div>
+            <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ total }}</div>
+        </div>
+        <div style="flex: 1; min-width: 120px; background: var(--light); padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.875rem; color: #666;">Suma de valores</div>
+            <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ suma }}</div>
+        </div>
+        <div style="flex: 1; min-width: 120px; background: var(--light); padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.875rem; color: #666;">Unidades en stock</div>
+            <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ stock_total }}</div>
+        </div>
+    </div>
 
     <table id="datos-table">
         <thead>
@@ -30,11 +47,15 @@
                 <td style="padding: 0.7rem; text-align: right;">{{ dato.valor }}</td>
                 <td style="padding: 0.7rem; text-align: right;">{{ dato.stock }}</td>
                 <td style="padding: 0.7rem;">
+                    {% if user.is_authenticated %}
                     <a href="{% url 'editar' dato.id %}" style="color: var(--secondary); margin-right: 0.5rem;">📝 Editar</a>
                     <form method="post" style="display: inline;" action="{% url 'eliminar' dato.id %}">
                         {% csrf_token %}
                         <button type="submit" style="color: var(--danger);">🗑️</button>
                     </form>
+                    {% else %}
+                    <span style="color: #999;">—</span>
+                    {% endif %}
                 </td>
             </tr>
             {% empty %}
@@ -44,5 +65,15 @@
             {% endfor %}
         </tbody>
     </table>
+
+    {% if user.is_authenticated %}
+    <p style="margin-top: 1rem; color: #666; font-size: 0.875rem;">
+        Sesión iniciada como <strong>{{ user.username }}</strong>. Puedes crear, editar y eliminar registros.
+    </p>
+    {% else %}
+    <p style="margin-top: 1rem; color: #666; font-size: 0.875rem;">
+        Cualquiera puede leer los datos. Para crear, editar o eliminar, <a href="{% url 'login' %}">inicia sesión</a>.
+    </p>
+    {% endif %}
 </div>
 {% endblock %}

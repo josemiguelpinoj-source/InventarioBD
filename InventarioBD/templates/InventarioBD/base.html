@@ -1,9 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventario BD</title>
+    <meta name="color-scheme" content="light">
+    <title>{% block titulo %}Inventario BD{% endblock %}</title>
     <style>
         :root {
             --primary: #2c3e50;
@@ -32,15 +34,6 @@
             line-height: 1.6;
         }
 
-        a {
-            text-decoration: none;
-            color: white;
-        }
-
-        a:hover {
-            color: var(--secondary);
-        }
-
         /* ============ GRADIENT BACKGROUND ============ */
         body::before {
             content: '';
@@ -52,6 +45,24 @@
             background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
             z-index: -1;
             opacity: 0.03;
+        }
+
+        a {
+            text-decoration: none;
+            color: white;
+        }
+
+        a:hover {
+            color: var(--secondary);
+        }
+
+        .salto {
+            position: absolute;
+            left: -9999px;
+            top: auto;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
         }
 
         /* ============ HEADER ============ */
@@ -140,6 +151,27 @@
             display: none;
         }
 
+        /* ============ SESSION / LOGIN LOGOUT ============ */
+        .sesion {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sesion__usuario {
+            color: white;
+            font-size: 0.875rem;
+        }
+
+        .punto {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
         /* ============ SEARCH BOX ============ */
         .search-wrapper {
             position: relative;
@@ -196,6 +228,21 @@
         .breadcrumb a {
             color: var(--secondary);
         }
+
+        /* Messages from Django */
+        .avisos {
+            margin-bottom: 1.5rem;
+        }
+        .aviso {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+        .aviso--success { background: #d4edda; color: #155724; }
+        .aviso--error { background: #f8d7da; color: #721c24; }
+        .aviso--warning { background: #fff3cd; color: #856404; }
+        .aviso--info { background: #d1ecf1; color: #0c5460; }
 
         /* ============ CARDS ============ */
         .card {
@@ -338,16 +385,6 @@
             font-weight: 500;
         }
 
-        .btn-icon {
-            width: auto;
-            padding: 0.4rem 0.8rem;
-            background: none;
-            border: none;
-            color: white;
-            border-radius: 4px;
-            font-size: 1rem;
-        }
-
         /* ============ TABLES ============ */
         table {
             width: 100%;
@@ -393,28 +430,33 @@
                 flex-direction: column;
                 gap: 1.5rem;
             }
-            
+
             .nav {
                 width: 100%;
                 justify-content: center;
             }
-            
+
             .nav a {
                 width: 100%;
                 text-align: center;
                 padding: 0.7rem;
             }
-            
+
             .search-wrapper {
                 width: 100%;
                 margin-left: 0;
-                order: 3;
             }
-            
+
             .search-wrapper input {
                 width: 100%;
             }
-            
+
+            .sesion {
+                margin-top: 1rem;
+                width: 100%;
+                justify-content: center;
+            }
+
             main {
                 margin-top: 7rem;
             }
@@ -424,11 +466,11 @@
             .nav a {
                 font-size: 0.8rem;
             }
-            
+
             .card {
                 padding: 1.5rem;
             }
-            
+
             .card-title {
                 font-size: 1.1rem;
             }
@@ -436,6 +478,8 @@
     </style>
 </head>
 <body>
+
+    <a class="salto" href="#contenido">Saltar al contenido</a>
 
     <header>
         <div class="header-container">
@@ -458,17 +502,32 @@
                     <path d="M11.742 10.345a6.6 6 0 1 0-1.887 1.843.6.6 0 0 0-.26 1.057L3.359 15c-.44.26-.697.69-.697 1.18 0 .5.24.951.697 1.18l3.853-2.88a6.6 6 0 0 0 1.232-.238 6.6 6 0 0 0-1.232-1.85L13.143 10.35a.6.6 0 0 0-.26-1.057L11.742 10.345z"/>
                     <path d="M12 6.25a.75.75 0 0 0-.75-.75H5.75a.25.25 0 0 1-.25-.25V3.5a.25.25 0 0 1 .25-.25h6.25a.25.25 0 0 1 .25.25v2.25a.75.75 0 0 0 .75.75zm-8.5.25a.75.75 0 0 0 0 1.5h8.5a.75.75 0 0 0 0-1.5H3.75z"/>
                 </svg>
-                <input type="text" id="search-input" placeholder="� Buscar datos..." onkeyup="filtrarDatos()">
+                <input type="text" id="search-input" placeholder="🔍 Buscar datos..." onkeyup="filtrarDatos()">
             </div>
         </div>
     </header>
 
-    <main>
+    <main id="contenido">
+        {% if messages %}
+        <div class="contenedor avisos" role="status" aria-live="polite">
+            {% for mensaje in messages %}
+            <p class="aviso aviso--{{ mensaje.tags }}">{{ mensaje }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
         {% block contenido %}{% endblock %}
     </main>
 
     <footer>
-        <p>&copy; 2026 Inventario BD - Sistema de gestión de inventario</p>
+        <div style="max-width: 1200px; margin: 0 auto;">
+            <p>&copy; 2026 Inventario BD - Sistema de gestión de inventario</p>
+            <nav aria-label="Enlaces del pie" style="margin-top: 0.5rem;">
+                <a href="{% url 'lista' %}">Datos</a>
+                <a href="/api/datos/">API JSON</a>
+                {% if user.is_superuser %}<a href="/admin/">Admin</a>{% endif %}
+            </nav>
+        </div>
     </footer>
 
     <script>
@@ -481,16 +540,16 @@
                     .then(data => {
                         const tbody = document.querySelector('#datos-table tbody');
                         if (!tbody) return;
-                        
+
                         // Limpiar filas existentes (excepto la vacía)
                         const emptyRow = tbody.querySelector('.empty-state');
                         tbody.innerHTML = '';
-                        
+
                         if (data.length === 0) {
                             tbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="text-align: center; color: #777;">La tabla está vacía: <a href="{% url "crear" %}">crea el primer dato</a>.</td></tr>';
                             return;
                         }
-                        
+
                         data.forEach(dato => {
                             const row = document.createElement('tr');
                             row.innerHTML = `
@@ -507,7 +566,7 @@
                     })
                     .catch(error => console.error('Error al cargar datos:', error));
             };
-            
+
             // Ejecutar al cargar y cada 30 segundos
             cargarDatos();
             setInterval(cargarDatos, 30000);
@@ -518,7 +577,7 @@
             const input = document.getElementById('search-input');
             const filter = input.value.toUpperCase();
             const rows = document.querySelectorAll('#datos-table tbody tr');
-            
+
             rows.forEach(row => {
                 const nombre = row.cells[1].innerText.toUpperCase();
                 if (nombre.indexOf(filter) > -1) {
