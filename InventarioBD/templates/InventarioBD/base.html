@@ -67,7 +67,7 @@
 
         /* ============ HEADER ============ */
         header {
-            background: var(--primary);
+            background: linear-gradient(90deg, #2c3e50, #4ca0ae);
             color: white;
             padding: 1.5rem 2rem;
             box-shadow: 0 4px 20px rgba(0,0,0,0.3);
@@ -533,6 +533,10 @@
     <script>
         // Cargar datos dinámicamente sin recargar página
         document.addEventListener('DOMContentLoaded', function() {
+            const autenticado = {{ user.is_authenticated|yesno:"true,false" }};
+            const urlEditar = "{% url 'editar' 1 %}".replace(/1\/?$/, '');
+            const urlEliminar = "{% url 'eliminar' 1 %}".replace(/1\/?$/, '');
+
             // Función para cargar la lista de datos
             window.cargarDatos = function() {
                 fetch('{% url 'lista_ajax' %}')
@@ -541,25 +545,28 @@
                         const tbody = document.querySelector('#datos-table tbody');
                         if (!tbody) return;
 
-                        // Limpiar filas existentes (excepto la vacía)
-                        const emptyRow = tbody.querySelector('.empty-state');
                         tbody.innerHTML = '';
 
-                        if (data.length === 0) {
+                        if (!data.datos || data.datos.length === 0) {
                             tbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="text-align: center; color: #777;">La tabla está vacía: <a href="{% url "crear" %}">crea el primer dato</a>.</td></tr>';
                             return;
                         }
 
-                        data.forEach(dato => {
+                        data.datos.forEach(dato => {
+                            const acciones = autenticado
+                                ? `<a href="${urlEditar}${dato.id}/" style="color: var(--secondary); margin-right: 0.5rem;">📝 Editar</a>
+                                   <form method="post" style="display: inline;" action="${urlEliminar}${dato.id}/">
+                                       <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                                       <button type="submit" style="color: var(--danger); background: none; border: none; padding: 0;">🗑️</button>
+                                   </form>`
+                                : '<span style="color: #999;">—</span>';
                             const row = document.createElement('tr');
                             row.innerHTML = `
-                                <td>${dato.id}</td>
-                                <td>${dato.nombre}</td>
-                                <td style="text-align: right;">${dato.valor}</td>
-                                <td style="text-align: right;">${dato.stock}</td>
-                                <td style="text-align: center; color: var(--primary);">
-                                    <small>ID: ${dato.id}</small>
-                                </td>
+                                <td style="padding: 0.7rem;">${dato.id}</td>
+                                <td style="padding: 0.7rem;">${dato.nombre}</td>
+                                <td style="padding: 0.7rem; text-align: right;">${dato.valor}</td>
+                                <td style="padding: 0.7rem; text-align: right;">${dato.stock}</td>
+                                <td style="padding: 0.7rem;">${acciones}</td>
                             `;
                             tbody.appendChild(row);
                         });

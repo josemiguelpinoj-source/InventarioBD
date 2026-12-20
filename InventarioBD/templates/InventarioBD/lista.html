@@ -4,24 +4,6 @@
 {% block titulo %}Datos · Inventario BD{% endblock %}
 
 {% block contenido %}
-<<<<<<< HEAD
-<!-- Hero: foto real del proyecto (static/InventarioBD/fondo-bodega.jpg) -->
-<section class="hero">
-    <img class="hero__media" src="{% static 'InventarioBD/fondo-bodega.jpg' %}"
-         alt="Bodega con estanterías de cajas y un auto clásico rojo y blanco"
-         width="1600" height="1067" fetchpriority="high">
-    <div class="hero__capa" aria-hidden="true"></div>
-    <div class="contenedor">
-        <p class="eyebrow">Tabla <span class="mono">InventarioBD_dato</span> · TiDB Cloud</p>
-        <h1>Inventario</h1>
-        <p class="lead">Los mismos registros en dos formatos: esta página es para personas y
-            <a href="/api/datos/" style="color:var(--primary-claro)">/api/datos/</a> es la API JSON para programas.
-            La lectura es libre; para crear, editar o eliminar registros hace
-            falta el usuario <a href="/admin/" style="color:var(--primary-claro)">administrador</a>.</p>
-        <div class="hero__acciones">
-            <a class="btn btn-primario" href="/api/datos/">Abrir la API</a>
-            <a class="btn btn-claro" href="#registros">Ver la tabla</a>
-=======
 <div class="card">
     <h1 class="card-title">
         <span>📋</span> Lista de datos
@@ -44,7 +26,6 @@
         <div style="flex: 1; min-width: 120px; background: var(--light); padding: 1rem; border-radius: 8px; text-align: center;">
             <div style="font-size: 0.875rem; color: #666;">Unidades en stock</div>
             <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ stock_total }}</div>
->>>>>>> ddca76e21f9fcca01ea458ed4e2ac5ebf9142ea3
         </div>
     </div>
 
@@ -53,8 +34,8 @@
             <tr style="background: var(--primary); color: white;">
                 <th style="padding: 0.7rem; text-align: left;">ID</th>
                 <th style="padding: 0.7rem; text-align: left;">Nombre</th>
-                <th style="padding: 0.7rem; text-align: left;">Valor</th>
-                <th style="padding: 0.7rem; text-align: left;">Stock</th>
+                <th style="padding: 0.7rem; text-align: right;">Valor</th>
+                <th style="padding: 0.7rem; text-align: right;">Stock</th>
                 <th style="padding: 0.7rem; text-align: left;">Acciones</th>
             </tr>
         </thead>
@@ -70,7 +51,7 @@
                     <a href="{% url 'editar' dato.id %}" style="color: var(--secondary); margin-right: 0.5rem;">📝 Editar</a>
                     <form method="post" style="display: inline;" action="{% url 'eliminar' dato.id %}">
                         {% csrf_token %}
-                        <button type="submit" style="color: var(--danger);">🗑️</button>
+                        <button type="submit" style="color: var(--danger); background: none; border: none; padding: 0;">🗑️</button>
                     </form>
                     {% else %}
                     <span style="color: #999;">—</span>
@@ -85,81 +66,6 @@
         </tbody>
     </table>
 
-<<<<<<< HEAD
-    <section class="seccion" id="registros" aria-labelledby="titulo-registros">
-        <div class="barra">
-            <div>
-                <p class="eyebrow">Paso 3 · la página</p>
-                <h2 id="titulo-registros">Registros</h2>
-            </div>
-
-            <div class="buscador">
-                <label class="eyebrow" for="buscar">Filtrar</label>
-                <svg class="buscador__icono" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
-                    <path d="m16.5 16.5 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                </svg>
-                <input id="buscar" type="search" placeholder="Buscar por nombre o valor…"
-                       autocomplete="off" spellcheck="false" aria-describedby="contador">
-            </div>
-        </div>
-
-        <p class="contador" id="contador" role="status" aria-live="polite">
-            Mostrando <b>{{ total }}</b> de {{ total }} registros
-        </p>
-
-        <div class="envoltorio-tabla" style="margin-top: var(--space-3)">
-            <table class="ledger">
-                <caption>Lectura libre · escritura solo para el administrador</caption>
-                <thead>
-                    <tr>
-                        <th scope="col" class="col-id">id</th>
-                        <th scope="col">nombre</th>
-                        <th scope="col" class="col-valor">valor</th>
-                        <th scope="col" class="col-valor">stock</th>
-                    </tr>
-                </thead>
-                <tbody id="filas">
-                    {% for dato in datos %}
-                    <tr data-buscar="{{ dato.nombre|lower }} {{ dato.valor }} {{ dato.stock }}">
-                        <td class="col-id">{{ dato.id }}</td>
-                        <td class="col-nombre">{{ dato.nombre }}</td>
-                        <td class="col-valor">{{ dato.valor }}</td>
-                        <td class="col-valor">{{ dato.stock }}</td>
-                    </tr>
-                    {% empty %}
-                    <tr data-vacio>
-                        <td class="vacio" colspan="4">
-                            No hay registros en la tabla. Crea el primero en
-                            <a href="/api/datos/">la API</a> con el usuario administrador.
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <div class="nota">
-            {% if user.is_authenticated %}
-            <p><strong>Sesión iniciada como <span class="mono">{{ user.username }}</span>.</strong>
-                {% if user.is_staff %}
-                En <a href="/api/datos/">la API</a> puedes crear, editar y eliminar registros
-                (POST, PUT y DELETE).
-                {% else %}
-                Puedes ver los datos; crear, editar y eliminar en
-                <a href="/api/datos/">la API</a> es solo para el administrador.
-                {% endif %}
-            </p>
-            <a class="btn btn-secundario btn-chico" href="/api/datos/">Ir a la API</a>
-            {% else %}
-            <p><strong>Cualquiera puede leer.</strong>
-                Para crear, editar o eliminar registros necesitas el usuario administrador
-                en <a href="/api/datos/">la API</a> o en <a href="/admin/">el admin</a>.</p>
-            <a class="btn btn-primario btn-chico" href="{% url 'login' %}">Iniciar sesión</a>
-            {% endif %}
-        </div>
-    </section>
-=======
     {% if user.is_authenticated %}
     <p style="margin-top: 1rem; color: #666; font-size: 0.875rem;">
         Sesión iniciada como <strong>{{ user.username }}</strong>. Puedes crear, editar y eliminar registros.
@@ -169,6 +75,5 @@
         Cualquiera puede leer los datos. Para crear, editar o eliminar, <a href="{% url 'login' %}">inicia sesión</a>.
     </p>
     {% endif %}
->>>>>>> ddca76e21f9fcca01ea458ed4e2ac5ebf9142ea3
 </div>
 {% endblock %}
