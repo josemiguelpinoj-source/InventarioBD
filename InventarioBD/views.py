@@ -1,5 +1,7 @@
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from rest_framework import permissions, viewsets
 
@@ -8,7 +10,7 @@ from .serializers import DatoSerializer
 
 
 # Paso 3 · La página: los datos en HTML, para personas.
-# Ver es libre; escribir es trabajo del administrador (API o /admin/).
+@login_required
 def lista(request):
     datos = list(Dato.objects.all())
     return render(
@@ -23,10 +25,52 @@ def lista(request):
     )
 
 
+# R · Leer: datos en formato JSON para carga dinámica AJAX
+@login_required
+def lista_ajax(request):
+    datos = Dato.objects.all().values("id", "nombre", "valor", "stock")
+    return JsonResponse({"datos": list(datos), "total": Dato.objects.count()})
+
+
+# C · Crear: muestra el formulario y, al enviarlo, guarda un dato nuevo
+@login_required
+def crear(request):
+    if request.method == "POST":
+        Dato.objects.create(
+            nombre=request.POST["nombre"],
+            valor=request.POST["valor"],
+            stock=request.POST["stock"],
+        )
+        return redirect("lista")
+    return render(request, "InventarioBD/crear.html")
+
+
+# U · Actualizar: muestra el formulario con el dato y, al enviarlo, guarda los cambios
+@login_required
+def editar(request, id):
+    dato = Dato.objects.get(id=id)
+    if request.method == "POST":
+        dato.nombre = request.POST["nombre"]
+        dato.valor = request.POST["valor"]
+        dato.stock = request.POST["stock"]
+        dato.save()
+        return redirect("lista")
+    return render(request, "InventarioBD/editar.html", {"dato": dato})
+
+
+# D · Eliminar: pide confirmación y, al confirmar, borra el dato
+@login_required
+def eliminar(request, id):
+    dato = Dato.objects.get(id=id)
+    if request.method == "POST":
+        dato.delete()
+        return redirect("lista")
+    return render(request, "InventarioBD/eliminar.html", {"dato": dato})
+
+
 # Paso 5 · La API: los mismos datos en JSON, para programas.
 # Ver (GET) es libre para cualquiera; escribir (POST, PUT, DELETE) es solo
-# para el usuario administrador (is_staff, el mismo que entra a /admin/).
-# El resto recibe 403 y en la vista navegable no aparece el formulario.
+# para el usuario administrador (is_staff). El resto recibe 403.
 class IsAdminOrReadOnly(permissions.BasePermission):
     message = "Solo el administrador puede modificar estos datos."
 

@@ -4,6 +4,7 @@
 {% block titulo %}Datos · Inventario BD{% endblock %}
 
 {% block contenido %}
+<<<<<<< HEAD
 <!-- Hero: foto real del proyecto (static/InventarioBD/fondo-bodega.jpg) -->
 <section class="hero">
     <img class="hero__media" src="{% static 'InventarioBD/fondo-bodega.jpg' %}"
@@ -20,27 +21,71 @@
         <div class="hero__acciones">
             <a class="btn btn-primario" href="/api/datos/">Abrir la API</a>
             <a class="btn btn-claro" href="#registros">Ver la tabla</a>
+=======
+<div class="card">
+    <h1 class="card-title">
+        <span>📋</span> Lista de datos
+    </h1>
+
+    <div class="breadcrumb">
+        <a href="{% url 'lista' %}">Inicio »</a> Lista de datos
+    </div>
+
+    <!-- Resumen de estadísticas -->
+    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 120px; background: var(--light); padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.875rem; color: #666;">Registros</div>
+            <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ total }}</div>
+        </div>
+        <div style="flex: 1; min-width: 120px; background: var(--light); padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.875rem; color: #666;">Suma de valores</div>
+            <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ suma }}</div>
+        </div>
+        <div style="flex: 1; min-width: 120px; background: var(--light); padding: 1rem; border-radius: 8px; text-align: center;">
+            <div style="font-size: 0.875rem; color: #666;">Unidades en stock</div>
+            <div style="font-size: 1.5rem; font-weight: 600; color: var(--primary);">{{ stock_total }}</div>
+>>>>>>> ddca76e21f9fcca01ea458ed4e2ac5ebf9142ea3
         </div>
     </div>
-</section>
 
-<div class="contenedor">
-    <!-- Franja de cifras -->
-    <section class="franja" aria-label="Resumen">
-        <div class="franja__dato">
-            <p class="eyebrow">Registros</p>
-            <span class="franja__valor">{{ total }}</span>
-        </div>
-        <div class="franja__dato">
-            <p class="eyebrow">Suma de valores</p>
-            <span class="franja__valor">{{ suma }}</span>
-        </div>
-        <div class="franja__dato">
-            <p class="eyebrow">Unidades en stock</p>
-            <span class="franja__valor">{{ stock_total }}</span>
-        </div>
-    </section>
+    <table id="datos-table">
+        <thead>
+            <tr style="background: var(--primary); color: white;">
+                <th style="padding: 0.7rem; text-align: left;">ID</th>
+                <th style="padding: 0.7rem; text-align: left;">Nombre</th>
+                <th style="padding: 0.7rem; text-align: left;">Valor</th>
+                <th style="padding: 0.7rem; text-align: left;">Stock</th>
+                <th style="padding: 0.7rem; text-align: left;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dato in datos %}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 0.7rem;">{{ dato.id }}</td>
+                <td style="padding: 0.7rem;">{{ dato.nombre }}</td>
+                <td style="padding: 0.7rem; text-align: right;">{{ dato.valor }}</td>
+                <td style="padding: 0.7rem; text-align: right;">{{ dato.stock }}</td>
+                <td style="padding: 0.7rem;">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'editar' dato.id %}" style="color: var(--secondary); margin-right: 0.5rem;">📝 Editar</a>
+                    <form method="post" style="display: inline;" action="{% url 'eliminar' dato.id %}">
+                        {% csrf_token %}
+                        <button type="submit" style="color: var(--danger);">🗑️</button>
+                    </form>
+                    {% else %}
+                    <span style="color: #999;">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="padding: 1rem; text-align: center; color: #777;">La tabla está vacía: <a href="{% url 'crear' %}">crea el primer dato</a>.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 
+<<<<<<< HEAD
     <section class="seccion" id="registros" aria-labelledby="titulo-registros">
         <div class="barra">
             <div>
@@ -114,31 +159,16 @@
             {% endif %}
         </div>
     </section>
+=======
+    {% if user.is_authenticated %}
+    <p style="margin-top: 1rem; color: #666; font-size: 0.875rem;">
+        Sesión iniciada como <strong>{{ user.username }}</strong>. Puedes crear, editar y eliminar registros.
+    </p>
+    {% else %}
+    <p style="margin-top: 1rem; color: #666; font-size: 0.875rem;">
+        Cualquiera puede leer los datos. Para crear, editar o eliminar, <a href="{% url 'login' %}">inicia sesión</a>.
+    </p>
+    {% endif %}
+>>>>>>> ddca76e21f9fcca01ea458ed4e2ac5ebf9142ea3
 </div>
-
-<script>
-(function () {
-    var input = document.getElementById("buscar");
-    var contador = document.getElementById("contador");
-    if (!input || !contador) return;
-
-    var filas = Array.prototype.slice.call(document.querySelectorAll("#filas tr[data-buscar]"));
-    var total = filas.length;
-    var vacio = document.querySelector("#filas tr[data-vacio]");
-
-    input.addEventListener("input", function () {
-        var q = input.value.trim().toLowerCase();
-        var visibles = 0;
-
-        filas.forEach(function (fila) {
-            var coincide = !q || fila.getAttribute("data-buscar").indexOf(q) !== -1;
-            fila.hidden = !coincide;
-            if (coincide) visibles++;
-        });
-
-        contador.innerHTML = "Mostrando <b>" + visibles + "</b> de " + total + " registros";
-        if (vacio) vacio.hidden = visibles > 0;
-    });
-})();
-</script>
 {% endblock %}
